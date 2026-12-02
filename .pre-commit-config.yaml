@@ -1,0 +1,40 @@
+# Python tools run as local hooks through `uv run`, so pre-commit, CI and editors share the
+# versions pinned in uv.lock. Only generic file checks are fetched from upstream.
+# Never bypass these hooks with --no-verify: fix the code, or fix the rule in a reviewed change.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: confidential-terms
+        name: confidential terms (local denylist)
+        entry: uv run python -m devtools.confidential_terms
+        language: system
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy (strict)
+        entry: uv run mypy
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false

@@ -1,0 +1,66 @@
+[project]
+name = "agentic-data-platform"
+version = "0.1.0.dev0"
+description = "An autonomous, governed data platform where AI agents do the data engineering, measured against non-LLM baselines."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Juan Ignacio Navarrete" }]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# Top-level packages mirror the architecture so the repo reads like the diagram.
+# New ones are added in the release that introduces them (agents/, evals/, ...).
+packages = ["simulator", "ingestion", "devtools"]
+
+# --- Lint & format -------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E", "W",  # pycodestyle
+  "F",       # pyflakes
+  "I",       # isort
+  "B",       # bugbear
+  "UP",      # pyupgrade
+  "SIM",     # simplify
+  "N",       # naming
+  "S",       # bandit (security)
+  "PT",      # pytest style
+  "PTH",     # prefer pathlib
+  "D",       # docstrings
+  "RUF",     # ruff-specific
+]
+ignore = ["D105", "D107"]  # docstrings on dunder methods / __init__ add noise
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "S603", "S607"]  # asserts and git subprocess calls are expected in tests
+
+# --- Types ---------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["simulator", "ingestion", "devtools", "tests"]
+
+# --- Tests ---------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
