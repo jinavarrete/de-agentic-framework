@@ -16,6 +16,9 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+[tool.uv]
+required-version = ">=0.9.10"
+
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
