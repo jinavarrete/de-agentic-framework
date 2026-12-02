@@ -1,0 +1,8 @@
+# Normalize line endings so Windows, macOS, Linux and CI produce identical diffs.
+* text=auto eol=lf
+
+*.png     binary
+*.gif     binary
+*.duckdb  binary
+*.parquet binary
+*.zip     binary

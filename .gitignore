@@ -1,0 +1,43 @@
+# --- Confidentiality and data: never committed -------------------------------
+# Reference material used while bootstrapping the repo.
+_incoming_skills/
+# Local denylist read by the confidential-terms pre-commit hook.
+.confidential-terms
+# Raw/landing/derived data: the Olist dataset is downloaded by `make data`.
+data/
+*.duckdb
+*.duckdb.wal
+# Credentials.
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# --- Python and tooling -------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- dbt ----------------------------------------------------------------------
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+dbt_project/.user.yml
+logs/
+
+# --- Claude Code: personal settings -------------------------------------------
+.claude/settings.local.json
+
+# --- Editors and OS -----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
