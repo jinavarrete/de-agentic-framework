@@ -1,0 +1,6 @@
+# Devlog
+
+The public build journal: what was built, what broke, what was measured and what was decided.
+Newest first. How entries are written: the [`devlog`](../../.claude/skills/devlog/SKILL.md) skill.
+
+- [2026-12-02](2026-12-02.md): repository foundation for v0.1
