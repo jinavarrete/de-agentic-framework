@@ -88,6 +88,7 @@ changes go through review and evals like code.
 | `isolated-review` | review a spec, plan or ADR with fresh-context reviewers |
 | `pull-request` | commit and open a PR with real evidence |
 | `architecture-decision` | record a decision or evaluate a new dependency |
+| `devlog` | append a factual entry to the public build journal in `docs/devlog/` |
 
 Subagents: `data-architect` (dimensional design during planning) and `isolated-reviewer`
 (launched only by `isolated-review`).
@@ -95,5 +96,5 @@ Subagents: `data-architect` (dimensional design during planning) and `isolated-r
 ## Definition of done
 
 The spec's acceptance criteria are checked with evidence, `make check` is green, new behavior has
-tests, decisions are in an ADR or the PR description, and the README reflects anything a
-newcomer would need.
+tests, decisions are in an ADR or the PR description, the README reflects anything a newcomer
+would need, and the session or PR has its devlog entry.
