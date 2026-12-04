@@ -34,7 +34,7 @@ autonomy: human-approval # human-approval | agent-approval (see the autonomy pol
 
 | From → To | Who | Requires |
 |---|---|---|
-| DRAFT → IN_REVIEW | author | All three files exist; no `TODO` left in *Out of scope* or acceptance |
+| DRAFT → IN_REVIEW | author | All three files exist; no `TODO` left in *Out of scope* or acceptance; agent specs open with a business case |
 | IN_REVIEW → APPROVED | **a human**, unless `autonomy: agent-approval` and the policy allows it | Explicit approval recorded in `approved_by` |
 | IN_REVIEW → DRAFT | reviewer | Findings that change scope or design |
 | APPROVED → IN_PROGRESS | implementer | First task started |
@@ -46,6 +46,10 @@ IN_REVIEW.
 
 ## spec.md
 
+0. **Business case** *(agent specs only, mandatory)*: the table from
+   [references/business-case.md](references/business-case.md), before *Problem*. An agent spec
+   without it cannot move to IN_REVIEW
+   ([ADR-006](../../../docs/adr/006-business-layer.md)).
 1. **Problem**: who hurts, and how we know. One paragraph.
 2. **Goals**: outcomes, not tasks.
 3. **Out of scope** *(mandatory)*: what a reasonable reader might expect but this change will not

@@ -13,3 +13,4 @@ by which ADR; its text stays as it was.
 | [003](003-orchestration-with-dagster.md) | Orchestration with Dagster software-defined assets | Accepted |
 | [004](004-ingestion-with-dlt.md) | Ingestion with dlt and explicit schema contracts | Accepted |
 | [005](005-agent-traces-with-opentelemetry.md) | Agent traces as OpenTelemetry spans in a local file, Langfuse as optional viewer | Accepted |
+| [006](006-business-layer.md) | Business layer: business case per agent, ROI ledger and versioned assumptions | Accepted |
