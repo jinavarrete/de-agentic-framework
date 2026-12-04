@@ -1,7 +1,7 @@
 # ADR-001: Medallion lakehouse on dbt with two execution targets
 
-- **Status:** Accepted. Decision 6 superseded by [ADR-003](003-orchestration-with-dagster.md)
-  (2026-12-04)
+- **Status:** Accepted. Decision 3 superseded by [ADR-004](004-ingestion-with-dlt.md); decision 6
+  superseded by [ADR-003](003-orchestration-with-dagster.md) (2026-12-04)
 - **Date:** 2026-12-02
 - **Deciders:** maintainer
 

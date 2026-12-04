@@ -8,6 +8,7 @@ by which ADR; its text stays as it was.
 
 | ADR | Title | Status |
 |---|---|---|
-| [001](001-architecture-and-execution-targets.md) | Medallion lakehouse on dbt with two execution targets | Accepted; decision 6 superseded by 003 |
+| [001](001-architecture-and-execution-targets.md) | Medallion lakehouse on dbt with two execution targets | Accepted; decisions 3 and 6 superseded by 004 and 003 |
 | [002](002-agent-runtime.md) | Agent runtime: Anthropic SDK behind a model-agnostic interface | Accepted |
 | [003](003-orchestration-with-dagster.md) | Orchestration with Dagster software-defined assets | Accepted |
+| [004](004-ingestion-with-dlt.md) | Ingestion with dlt and explicit schema contracts | Accepted |
