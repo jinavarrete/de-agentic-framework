@@ -2,9 +2,12 @@
 
 Decisions that outlive the pull request that made them. How to write one: the
 [`architecture-decision`](../../.claude/skills/architecture-decision/SKILL.md) skill and the
-[template](template.md). Accepted ADRs are never rewritten; they are superseded.
+[template](template.md). Accepted ADRs are never rewritten; they are superseded. When a new ADR
+replaces only part of an earlier one, the earlier ADR's Status line names what was superseded and
+by which ADR; its text stays as it was.
 
 | ADR | Title | Status |
 |---|---|---|
-| [001](001-architecture-and-execution-targets.md) | Medallion lakehouse on dbt with two execution targets | Accepted |
+| [001](001-architecture-and-execution-targets.md) | Medallion lakehouse on dbt with two execution targets | Accepted; decision 6 superseded by 003 |
 | [002](002-agent-runtime.md) | Agent runtime: Anthropic SDK behind a model-agnostic interface | Accepted |
+| [003](003-orchestration-with-dagster.md) | Orchestration with Dagster software-defined assets | Accepted |
