@@ -7,7 +7,12 @@ requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Juan Ignacio Navarrete" }]
-dependencies = []
+dependencies = [
+    "dagster>=1.13.31",
+    "dagster-dbt[dbt-core]>=0.29.31",
+    "dbt-duckdb>=1.11.1",
+    "dlt[duckdb]>=1.33",
+]
 
 [dependency-groups]
 dev = [
