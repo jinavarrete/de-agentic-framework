@@ -7,14 +7,20 @@ Humans: the same rules apply to you; [README.md](README.md) is the better starti
 
 An autonomous, governed data platform on the public Olist e-commerce dataset, where AI agents
 build, test, document, monitor and repair the pipelines, and every agent is measured against a
-non-LLM baseline. Architecture: [ADR-001](docs/adr/001-architecture-and-execution-targets.md).
-Agent runtime: [ADR-002](docs/adr/002-agent-runtime.md).
+non-LLM baseline and reports its business value. Decisions: architecture
+[ADR-001](docs/adr/001-architecture-and-execution-targets.md), agent runtime
+[ADR-002](docs/adr/002-agent-runtime.md), orchestration
+[ADR-003](docs/adr/003-orchestration-with-dagster.md), ingestion
+[ADR-004](docs/adr/004-ingestion-with-dlt.md), agent traces
+[ADR-005](docs/adr/005-agent-traces-with-opentelemetry.md), business layer
+[ADR-006](docs/adr/006-business-layer.md).
 
 ## Non-negotiables
 
 1. **Spec before code.** Any non-trivial change starts as `specs/<YYYY-MM-DD>_<slug>/` (spec, plan,
    acceptance) and follows its state machine. Only a human approves a spec unless an autonomy
-   policy says otherwise. Skill: `spec-driven-workflow`.
+   policy says otherwise. An agent's spec opens with its business case. Skill:
+   `spec-driven-workflow`.
 2. **Never write to `main` as an agent.** Agent output is a branch and a pull request with
    evidence. Pushing, creating repos, merging and releasing always need a human. Skill:
    `pull-request`.
@@ -48,14 +54,17 @@ targets arrive with the v0.1 pipeline work.
 | Path | Contents | Since |
 |---|---|---|
 | `simulator/` | Day-by-day Olist replay into landing, chaos injection, `chaos_manifest.json` | v0.1 |
-| `ingestion/` | Target selection and dbt runner (`local` DuckDB, later `databricks`) | v0.1 |
+| `ingestion/` | dlt pipelines from landing into the warehouse; target selection (`local` DuckDB, later `databricks`) | v0.1 |
+| `orchestration/` | Dagster definitions: dlt and dbt assets, schedules, later sensors | v0.1 |
 | `dbt_project/` | Bronze, Silver, Gold models, tests, contracts, later metrics | v0.1 |
 | `devtools/` | Repository tooling: pre-commit and Claude Code hooks | v0.1 |
 | `tests/` | Unit tests, and `tests/architecture/` rules over the dbt manifest | v0.1 |
 | `specs/` | Spec-driven change records | v0.1 |
 | `docs/adr/` | Architecture decision records | v0.1 |
-| `agents/`, `evals/`, `observability/`, `dashboards/` | Agent layer, evals, traces, Evidence sites | v0.2 |
-| `mcp_server/`, `genai/` | Analyst MCP server, LLM enrichment of reviews | v0.4, v0.7 |
+| `agents/`, `evals/` | Agent runtime and agents (OpenTelemetry traces); eval harness, versioned business assumptions, ROI ledger | v0.1 |
+| `docs/reports/` | Executive one-pagers, published after human review | v0.1 |
+| `dashboards/`, `observability/` | Evidence sites; optional Langfuse viewer setup | v0.2 |
+| `mcp_server/`, `genai/` | Analyst MCP server, LLM enrichment of reviews | v0.3, v0.7 |
 
 Folders appear in the release that fills them; there are no placeholder packages.
 
