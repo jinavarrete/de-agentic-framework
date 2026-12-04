@@ -1,6 +1,7 @@
 # ADR-002: Agent runtime: Anthropic SDK behind a model-agnostic interface
 
-- **Status:** Accepted
+- **Status:** Accepted. Trace format superseded by
+  [ADR-005](005-agent-traces-with-opentelemetry.md) (2026-12-04)
 - **Date:** 2026-12-02
 - **Deciders:** maintainer
 
