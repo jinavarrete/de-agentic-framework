@@ -5,9 +5,9 @@ Humans: the same rules apply to you; [README.md](README.md) is the better starti
 
 ## What this is
 
-An autonomous, governed data platform on the public Olist e-commerce dataset, where AI agents
-build, test, document, monitor and repair the pipelines, and every agent is measured against a
-non-LLM baseline and reports its business value. Decisions: architecture
+A local-first data engineering project on Olist. Start with deterministic checks and recovery,
+then evaluate one read-only investigator against a runbook. The [roadmap](ROADMAP.md)
+defines release scope and supersedes historical ADR timelines. Decisions: architecture
 [ADR-001](docs/adr/001-architecture-and-execution-targets.md), agent runtime
 [ADR-002](docs/adr/002-agent-runtime.md), orchestration
 [ADR-003](docs/adr/003-orchestration-with-dagster.md), ingestion
@@ -46,14 +46,14 @@ make format     # auto-fix and format
 make help       # everything else
 ```
 
-Run a single test with `uv run pytest tests/test_x.py::test_name`. Data, simulation and dbt
-targets arrive with the v0.1 pipeline work.
+Run a single test with `uv run pytest tests/test_x.py::test_name`. Data and dbt targets are planned for v0.1.
+Replay and incident simulation follow in v0.2.
 
 ## Layout
 
 | Path | Contents | Since |
 |---|---|---|
-| `simulator/` | Day-by-day Olist replay into landing, chaos injection, `chaos_manifest.json` | v0.1 |
+| `simulator/` | Day-by-day Olist replay into landing, chaos injection, `chaos_manifest.json` | v0.2 |
 | `ingestion/` | dlt pipelines from landing into the warehouse; target selection (`local` DuckDB, later `databricks`) | v0.1 |
 | `orchestration/` | Dagster definitions: dlt and dbt assets, schedules, later sensors | v0.1 |
 | `dbt_project/` | Bronze, Silver, Gold models, tests, contracts, later metrics | v0.1 |
@@ -61,10 +61,10 @@ targets arrive with the v0.1 pipeline work.
 | `tests/` | Unit tests, and `tests/architecture/` rules over the dbt manifest | v0.1 |
 | `specs/` | Spec-driven change records | v0.1 |
 | `docs/adr/` | Architecture decision records | v0.1 |
-| `agents/`, `evals/` | Agent runtime and agents (OpenTelemetry traces); eval harness, versioned business assumptions, ROI ledger | v0.1 |
-| `docs/reports/` | Executive one-pagers, published after human review | v0.1 |
-| `dashboards/`, `observability/` | Evidence sites; optional Langfuse viewer setup | v0.2 |
-| `mcp_server/`, `genai/` | Analyst MCP server, LLM enrichment of reviews | v0.3, v0.7 |
+| `agents/`, `evals/` | Read-only investigator, traces and evals, then ROI ledger | v0.3–v0.5 |
+| `docs/reports/` | Executive one-pagers, published after human review | v0.5 |
+| `dashboards/`, `observability/` | Evidence sites; optional Langfuse viewer setup | backlog |
+| `mcp_server/`, `genai/` | Analyst MCP server, LLM enrichment of reviews | backlog |
 
 Folders appear in the release that fills them; there are no placeholder packages.
 
