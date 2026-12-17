@@ -24,13 +24,17 @@ class Components:
     reviews: int = 0
 
 
-def rows(raw: Path, name: str) -> Iterator[dict[str, str]]:
+type Inputs = Path | dict[str, Path]
+
+
+def rows(raw: Inputs, name: str) -> Iterator[dict[str, str]]:
     """Read quoted CSV records including multiline reviews."""
-    with (raw / FILES[name]).open(encoding="utf-8-sig", newline="") as stream:
-        yield from csv.DictReader(stream)
+    for folder in [raw] if isinstance(raw, Path) else raw.values():
+        with (folder / FILES[name]).open(encoding="utf-8-sig", newline="") as stream:
+            yield from csv.DictReader(stream)
 
 
-def expected(raw: Path) -> dict[tuple[str, str], Components]:
+def expected(raw: Inputs) -> dict[tuple[str, str], Components]:
     """Compute R-21 using independent per-order lookups."""
     states = {r["customer_id"]: r["customer_state"] for r in rows(raw, "customers")}
     prices: dict[str, Decimal] = defaultdict(Decimal)
@@ -60,12 +64,13 @@ def expected(raw: Path) -> dict[tuple[str, str], Components]:
     return totals
 
 
-def verify(root: Path) -> None:
+def verify(root: Path, batches: dict[str, Path] | None = None) -> None:
     """Check all source counts, base grains and every KPI component."""
-    raw = root / "raw"
+    raw = batches or {"snapshot": root / "raw"}
     with duckdb.connect(str(root / "warehouse.duckdb"), read_only=True) as db:
         for name in FILES:
-            count = sum(1 for _ in rows(raw, name))
+            counts = {key: sum(1 for _ in rows(path, name)) for key, path in raw.items()}
+            count = sum(counts.values())
             tables = [f"raw_olist.{name}", f"brz_olist__{name}"]
             if name in {"orders", "order_items"}:
                 tables.append(f"fct_{name}")
@@ -76,13 +81,14 @@ def verify(root: Path) -> None:
                 if not table.startswith("fct_"):
                     audit = db.execute(
                         """
-                        select count(*) from query_table(?)
-                        where _batch_id = 'snapshot' and _source_file = ?
+                        select _batch_id, count(*) from query_table(?)
+                        where _source_file = ?
                           and _loaded_at is not null and _dlt_load_id is not null
+                        group by _batch_id
                         """,
                         [table, FILES[name]],
-                    ).fetchone()
-                    if audit != (count,):
+                    ).fetchall()
+                    if dict(audit) != counts:
                         raise ValueError(f"Snapshot audit mismatch for {table}")
             print(name, count)
         remaining = expected(raw)
@@ -93,8 +99,11 @@ def verify(root: Path) -> None:
             from fct_daily_state_kpis
         """).fetchall():
             target = remaining.pop((str(day), state), None)
-            if target is None or astuple(target) != tuple(values):
-                raise ValueError(f"KPI mismatch on {day} in {state}")
+            if target is None:
+                raise ValueError(f"Unexpected group on {day} in {state}")
+            for metric, want, got in zip(vars(target), astuple(target), values, strict=True):
+                if want != got:
+                    raise ValueError(f"{metric} mismatch on {day} in {state}: {want} vs {got}")
         if remaining:
             raise ValueError(f"Missing {len(remaining)} day/state groups")
         print("Matched day/state groups:", groups)

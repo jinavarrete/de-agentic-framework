@@ -15,3 +15,4 @@ by which ADR; its text stays as it was.
 | [005](005-agent-traces-with-opentelemetry.md) | Agent traces as OpenTelemetry spans in a local file, Langfuse as optional viewer | Accepted |
 | [006](006-business-layer.md) | Business layer: business case per agent, ROI ledger and versioned assumptions | Accepted |
 | [007](007-local-parquet.md) | Stage local dlt load packages as Parquet | Proposed |
+| [008](008-workspace-lock.md) | Single local writer per warehouse | Proposed |

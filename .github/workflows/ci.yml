@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +16,10 @@ jobs:
   quality:
     name: Lint, typecheck, unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      RUNTIME__DLTHUB_TELEMETRY: "false"
     steps:
       # Third-party actions are pinned to full commit SHAs (tag in the comment).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,3 +39,23 @@ jobs:
 
       - name: Tests
         run: make test
+
+      - name: Offline fixture through Dagster
+        run: make demo
+
+      - name: Explain skipped Olist run
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        run: echo "::notice::Full Olist runs only on trusted main pushes and dispatches."
+
+      - name: Real snapshot on trusted main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::notice::KAGGLE_API_TOKEN missing. Skipping full Olist run."
+          else
+            make data
+            unset KAGGLE_API_TOKEN
+            make demo-full
+          fi

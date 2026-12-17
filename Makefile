@@ -1,5 +1,14 @@
 # Developer entry points. Every target runs through uv, so tool versions come from uv.lock.
-.PHONY: data snapshot parse warehouse reconcile
+.PHONY: data snapshot parse warehouse reconcile demo demo-full catalog
+
+demo: ## Run invented data through Dagster without credentials
+	$(UV) run python -m orchestration demo
+
+demo-full: ## Run Olist in data/full via Dagster
+	$(UV) run python -m orchestration full
+
+catalog: ## Generate a standalone local lineage explorer
+	$(UV) run dbt docs generate --static --project-dir dbt_project --profiles-dir dbt_project
 
 warehouse: ## Build the local warehouse and run dbt tests
 	$(UV) run dbt build --project-dir dbt_project --profiles-dir dbt_project

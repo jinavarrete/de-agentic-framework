@@ -1,6 +1,7 @@
 # Delivery roadmap
 
-Updated 2026-12-17. Local ingestion and warehouse verified. Orchestration is next. Versions here supersede
+Updated 2026-12-17. The local Dagster path and daily backfills are verified. Hosted CI
+and release review remain open. Versions here supersede
 delivery dates in earlier ADRs and devlogs. Estimates assume focused work and exclude
 waiting for cloud access. Each release can stand alone as a portfolio example.
 

@@ -7,16 +7,16 @@ would gross merchandise value (GMV) change, and can we recover the correct numbe
 anyone uses it? The plan is to build a reproducible e-commerce pipeline, break it deliberately,
 then compare two ways to investigate the same failures.
 
-**Status · v0.1 in progress.** The local warehouse loads nine Olist CSVs into DuckDB with
+**Status · v0.1 locally tested.** The local warehouse loads nine Olist CSVs into DuckDB with
 dlt. Its 28 dbt models passed 60 data tests. Independent Python calculations matched all
 10,689 day/state groups after correcting a date conversion that affected 3,639 groups.
-[Read the investigation](docs/devlog/2026-12-17.md). Dagster, the one-command demo and
-the agent benchmark are pending.
+[Read the investigation](docs/devlog/2026-12-17.md). Run the Dagster demo with invented
+records or reproduce the full snapshot below. Hosted CI and release review remain pending.
 
 | Milestone | Evidence a reviewer will be able to inspect | Status |
 |---|---|---|
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
-| v0.1 · Local pipeline | SQL models, independent KPI reconciliation and a credential-free demo | In progress |
+| v0.1 · Local pipeline | SQL models, independent KPI reconciliation and a credential-free demo | Local checks passed |
 | v0.2 · Reliability | Reproducible incidents, quarantine and recovery reports | Planned |
 | v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
@@ -25,7 +25,7 @@ the agent benchmark are pending.
 
 [Roadmap and backlog](ROADMAP.md) · [v0.1 specification](specs/2026-12-01_v0.1-foundation/spec.md) · [Acceptance checks](specs/2026-12-01_v0.1-foundation/acceptance.md)
 
-## Run the current checks
+## Try it locally
 
 Install [uv](https://docs.astral.sh/uv/) and GNU Make with a POSIX shell, or use the direct
 commands below from PowerShell. The checks require no dataset or model credentials.
@@ -34,16 +34,25 @@ commands below from PowerShell. The checks require no dataset or model credentia
 git clone https://github.com/jinavarrete/de-agentic-framework.git
 cd de-agentic-framework
 make setup
+make demo
 make check
 ```
 
 ```powershell
 uv sync --locked
+uv run python -m orchestration demo
+uv run python -m devtools.query --workspace demo "select * from fct_daily_state_kpis"
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
 uv run pytest
 ```
+
+The demo runs dlt, 28 dbt models and reconciliation in process through Dagster.
+Two items worth 10 and 20, two reviews and a canceled order yield GMV 30, average
+ticket 30, late delivery 0% and average score 4. On Windows with Python 3.12.12,
+setup took 39.5 seconds with cached packages. The first and second fixture runs
+took 48.9 and 28.0 seconds. No cloud credentials are needed.
 
 ## Reproduce the full snapshot
 
@@ -52,13 +61,41 @@ repository root. The download refuses to overwrite an existing snapshot.
 
 ```bash
 make data        # once per fresh workspace
+make demo-full   # Dagster, uses data/raw and writes data/full/warehouse.duckdb
+```
+
+To run each step separately against the original snapshot workspace, use the following
+commands after downloading the CSVs.
+
+```bash
 make snapshot    # dlt → raw_olist
 make warehouse   # dbt build
 make reconcile   # independent CSV counts and daily KPI checks
 ```
 
 See the [model grains](docs/warehouse-design.md) and [metric query](dbt_project/analyses/metrics.sql).
-The planned one-command demo will use invented records by default.
+
+## Explore the warehouse
+
+For a guided SQL walkthrough, open [six read-only queries](docs/explore.sql) in a
+DuckDB editor. The example reconstructs the leading day and state from individual items.
+
+From the repository root, list relations, inspect columns, then follow a metric back
+to its inputs. The query command opens DuckDB read-only and displays up to 50 rows.
+Choose `--workspace demo`, `full` or `daily` for the isolated runs. The default is
+`data/warehouse.duckdb`.
+
+```bash
+uv run python -m devtools.query
+uv run python -m devtools.query "describe main.fct_daily_state_kpis"
+uv run python -m devtools.query "select customer_state, sum(gmv) as gmv from main.fct_daily_state_kpis group by 1 order by 2 desc"
+make catalog
+```
+
+Open `dbt_project/target/static_index.html` locally. Search for `fct_daily_state_kpis`
+and expand the lineage graph. For a different catalog, set `OLIST_DB` to that workspace's
+absolute database path before running `make catalog`. Close external database clients
+before loading data. See [daily orchestration and backfills](docs/orchestration.md).
 
 ## Planned architecture
 

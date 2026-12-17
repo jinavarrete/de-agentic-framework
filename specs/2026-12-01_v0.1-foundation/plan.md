@@ -52,12 +52,15 @@ models and rebuilding a separate target from the same immutable inputs.
 
 ## 3. Orchestration and release
 
-- [ ] T-39 Implement shared batch functions, CLI, incremental loads and date-range backfills.
-- [ ] T-28 Add Dagster partitions, assets, schedule, concurrency limit and definitions tests.
-- [ ] T-22 Wire fixture and full demo commands with separate output paths and failure exits.
-- [ ] T-23 Run the fixture build in CI and gate the real-data job on trusted secrets.
-- [ ] T-15 Time the fixture path on a clean workspace and record setup time separately.
-- [ ] T-24 Update quickstart, data attribution, measured timings and release walkthrough.
+- [x] T-39 Implement shared batch functions, CLI, incremental loads and date-range backfills.
+- [x] T-28 Add Dagster partitions, assets, schedule, concurrency limit and definitions tests.
+- [x] T-22 Wire fixture and full demo commands with separate output paths and failure exits.
+- [x] T-23 Configure fixture CI and trusted-only full runs. Hosted evidence pending (AC-8).
+- [x] T-15 Time the fixture path on a clean workspace and record setup time separately.
+- [x] T-24 Update quickstart, data attribution, measured timings and release walkthrough.
+
+Local evidence: [runbook](../../docs/orchestration.md). Keep v0.1 in progress pending
+hosted CI (AC-8) and independent README review (AC-9).
 
 Verify with `make check`, `make demo`, `make demo-full` and AC-22. Roll back by reverting
 entry points and workflow changes together. Keep source files untouched.
