@@ -1,5 +1,11 @@
 # Developer entry points. Every target runs through uv, so tool versions come from uv.lock.
-# Targets for data, simulation and the dbt pipeline are added with v0.1's pipeline work.
+.PHONY: data snapshot parse warehouse reconcile
+
+warehouse: ## Build the local warehouse and run dbt tests
+	$(UV) run dbt build --project-dir dbt_project --profiles-dir dbt_project
+
+reconcile: ## Compare the full warehouse with original CSVs
+	$(UV) run python -m devtools.reconcile
 
 .DEFAULT_GOAL := help
 UV ?= uv
@@ -12,6 +18,16 @@ help: ## List available targets
 setup: ## Install Python 3.12 + locked dependencies and the git hooks
 	$(UV) sync --locked
 	$(UV) run pre-commit install
+	$(MAKE) parse
+
+data: ## Download and validate the Olist CSVs
+	$(UV) run python -m ingestion.download
+
+snapshot: ## Load data/raw into DuckDB
+	$(UV) run python -m ingestion
+
+parse: ## Validate the local dbt project
+	$(UV) run dbt parse --project-dir dbt_project --profiles-dir dbt_project
 
 lint: ## Lint and verify formatting
 	$(UV) run ruff check .

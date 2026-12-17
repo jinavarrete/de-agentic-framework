@@ -1,6 +1,6 @@
 ---
 id: 2026-12-01_v0.1-foundation
-status: APPROVED
+status: IN_PROGRESS
 owner: human
 approved_by: maintainer (explicit approval, 2026-12-17)
 autonomy: human-approval

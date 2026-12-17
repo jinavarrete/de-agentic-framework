@@ -11,7 +11,7 @@ dependencies = [
     "dagster>=1.13.31",
     "dagster-dbt[dbt-core]>=0.29.31",
     "dbt-duckdb>=1.11.1",
-    "dlt[duckdb]>=1.33",
+    "dlt[duckdb,parquet]>=1.33",
 ]
 
 [dependency-groups]

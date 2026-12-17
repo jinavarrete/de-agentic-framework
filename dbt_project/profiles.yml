@@ -1,0 +1,10 @@
+olist:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('OLIST_DB', 'data/warehouse.duckdb') }}"
+      threads: 1
+      # dlt stores Olist's timezone-free wall clock as UTC. Preserve the source date.
+      settings:
+        TimeZone: UTC

@@ -7,14 +7,16 @@ would gross merchandise value (GMV) change, and can we recover the correct numbe
 anyone uses it? The plan is to build a reproducible e-commerce pipeline, break it deliberately,
 then compare two ways to investigate the same failures.
 
-**Status · Foundation only.** The repository contains engineering tools, CI, architecture
-decisions and specifications. The ingestion and simulator packages are placeholders.
-There is no runnable pipeline, agent or published benchmark yet.
+**Status · v0.1 in progress.** The local warehouse loads nine Olist CSVs into DuckDB with
+dlt. Its 28 dbt models passed 60 data tests. Independent Python calculations matched all
+10,689 day/state groups after correcting a date conversion that affected 3,639 groups.
+[Read the investigation](docs/devlog/2026-12-17.md). Dagster, the one-command demo and
+the agent benchmark are pending.
 
 | Milestone | Evidence a reviewer will be able to inspect | Status |
 |---|---|---|
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
-| v0.1 · Local pipeline | SQL models, independent KPI reconciliation and a credential-free demo | Next |
+| v0.1 · Local pipeline | SQL models, independent KPI reconciliation and a credential-free demo | In progress |
 | v0.2 · Reliability | Reproducible incidents, quarantine and recovery reports | Planned |
 | v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
@@ -43,9 +45,20 @@ uv run mypy
 uv run pytest
 ```
 
-The current tests cover repository hygiene, confidential-term checks and development hooks.
-The planned v0.1 demo will use invented records by default. The full run will download the
-[Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) separately.
+## Reproduce the full snapshot
+
+Read the [Olist attribution and credential setup](DATA_LICENSE.md) first. Run from the
+repository root. The download refuses to overwrite an existing snapshot.
+
+```bash
+make data        # once per fresh workspace
+make snapshot    # dlt → raw_olist
+make warehouse   # dbt build
+make reconcile   # independent CSV counts and daily KPI checks
+```
+
+See the [model grains](docs/warehouse-design.md) and [metric query](dbt_project/analyses/metrics.sql).
+The planned one-command demo will use invented records by default.
 
 ## Planned architecture
 
