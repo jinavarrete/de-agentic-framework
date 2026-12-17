@@ -240,7 +240,7 @@ The full plan, with a verification command and a rollback per phase, is in
 Requires [uv](https://docs.astral.sh/uv/) and `make`.
 
 ```bash
-git clone <this repo> && cd agentic-data-platform
+git clone https://github.com/jinavarrete/de-agentic-framework.git && cd de-agentic-framework
 make setup      # Python 3.12, locked dependencies, git hooks
 make check      # lint, strict typing, tests
 ```
