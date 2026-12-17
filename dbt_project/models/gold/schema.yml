@@ -1,0 +1,306 @@
+version: 2
+models:
+  - name: fct_order_items
+    description: One row per order item.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order item
+        primary_key: [order_id, order_item_id]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, order_item_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: order_item_id
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: product_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: seller_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+      - name: price
+        data_type: decimal(18,2)
+      - name: freight_value
+        data_type: decimal(18,2)
+  - name: fct_payments
+    description: One row per payment sequence within an order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per payment sequence within an order
+        primary_key: [order_id, payment_sequential]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, payment_sequential]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: payment_sequential
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_type: varchar
+      - name: payment_installments
+        data_type: integer
+      - name: payment_value
+        data_type: decimal(18,2)
+  - name: fct_reviews
+    description: One row per review within an order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per review within an order
+        primary_key: [order_id, review_id]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, review_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: review_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+      - name: review_score
+        data_type: integer
+  - name: dim_customer
+    description: One row per order-specific customer.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order-specific customer
+        primary_key: [customer_id]
+    columns:
+      - name: customer_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_unique_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+      - name: customer_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: customer_state
+  - name: dim_seller
+    description: One row per seller.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per seller
+        primary_key: [seller_id]
+    columns:
+      - name: seller_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: seller_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+  - name: dim_product
+    description: One row per product.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per product
+        primary_key: [product_id]
+    columns:
+      - name: product_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: product_category_name
+        data_type: varchar
+      - name: product_category_name_english
+        data_type: varchar
+  - name: dim_geography
+    description: One row per customer state.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per customer state
+        primary_key: [customer_state]
+    columns:
+      - name: customer_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: geolocation_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+  - name: dim_date
+    description: One row per purchase date.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per purchase date
+        primary_key: [purchase_day]
+    columns:
+      - name: purchase_day
+        data_type: date
+        data_tests:
+          - not_null
+          - unique
+      - name: purchase_year
+        data_type: integer
+      - name: purchase_month
+        data_type: integer
+  - name: fct_orders
+    description: One row per order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order
+        primary_key: [order_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: order_status
+        data_type: varchar
+      - name: purchase_day
+        data_type: date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: purchase_day
+      - name: order_delivered_customer_date
+        data_type: date
+        config:
+          meta: {pii: quasi_identifier}
+      - name: order_estimated_delivery_date
+        data_type: date
+  - name: fct_daily_state_kpis
+    description: One row per purchase day and customer state. Exclude canceled, unavailable and itemless orders. GMV excludes freight. Delivery requires both dates and delivered status. Count each scored review once within its order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per purchase day and customer state
+        primary_key: [purchase_day, customer_state]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [purchase_day, customer_state]
+    columns:
+      - name: purchase_day
+        data_type: date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: purchase_day
+      - name: customer_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: customer_state
+      - name: gmv
+        data_type: decimal(18,2)
+      - name: order_count
+        data_type: bigint
+      - name: delivered_orders
+        data_type: bigint
+      - name: late_delivered_orders
+        data_type: bigint
+      - name: review_score_sum
+        data_type: bigint
+      - name: review_count
+        data_type: bigint

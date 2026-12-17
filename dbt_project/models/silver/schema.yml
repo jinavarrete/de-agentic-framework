@@ -1,0 +1,213 @@
+version: 2
+models:
+  - name: slv_orders
+    description: One row per order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order
+        primary_key: [order_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+      - name: order_status
+        data_type: varchar
+      - name: order_purchase_timestamp
+        data_type: timestamp
+      - name: order_delivered_customer_date
+        data_type: date
+        config:
+          meta: {pii: quasi_identifier}
+      - name: order_estimated_delivery_date
+        data_type: date
+  - name: slv_order_items
+    description: One row per order item.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order item
+        primary_key: [order_id, order_item_id]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, order_item_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+      - name: order_item_id
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: product_id
+        data_type: varchar
+      - name: seller_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+      - name: price
+        data_type: decimal(18,2)
+      - name: freight_value
+        data_type: decimal(18,2)
+  - name: slv_order_payments
+    description: One row per payment sequence within an order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per payment sequence within an order
+        primary_key: [order_id, payment_sequential]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, payment_sequential]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+      - name: payment_sequential
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_type: varchar
+      - name: payment_installments
+        data_type: integer
+      - name: payment_value
+        data_type: decimal(18,2)
+  - name: slv_order_reviews
+    description: One row per review within an order.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per review within an order
+        primary_key: [order_id, review_id]
+    data_tests:
+      - unique_key:
+          arguments:
+            keys: [order_id, review_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+      - name: review_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+      - name: review_score
+        data_type: integer
+  - name: slv_customers
+    description: One row per order-specific customer.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per order-specific customer
+        primary_key: [customer_id]
+    columns:
+      - name: customer_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_unique_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+      - name: customer_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+  - name: slv_products
+    description: One row per product.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per product
+        primary_key: [product_id]
+    columns:
+      - name: product_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: product_category_name
+        data_type: varchar
+  - name: slv_sellers
+    description: One row per seller.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per seller
+        primary_key: [seller_id]
+    columns:
+      - name: seller_id
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+      - name: seller_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+  - name: slv_geolocation
+    description: One row per observed geography state.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per observed geography state
+        primary_key: [geolocation_state]
+    columns:
+      - name: geolocation_state
+        data_type: varchar
+        config:
+          meta: {pii: quasi_identifier}
+        data_tests:
+          - not_null
+          - unique
+  - name: slv_product_category_name_translation
+    description: One row per Portuguese category.
+    config:
+      materialized: table
+      contract: {enforced: true}
+      meta:
+        grain: one row per Portuguese category
+        primary_key: [product_category_name]
+    columns:
+      - name: product_category_name
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: product_category_name_english
+        data_type: varchar

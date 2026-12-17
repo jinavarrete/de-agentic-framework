@@ -13,7 +13,7 @@ instead of copying it. Most checklist items are also enforced deterministically 
 
 | Layer | Folder | Model name | Reads | Purpose |
 |---|---|---|---|---|
-| Bronze | `models/bronze/` | `brz_<source>__<entity>` | landing files only | raw rows + audit columns, append per batch |
+| Bronze | `models/bronze/` | `brz_<source>__<entity>` | raw_olist dlt sources only | raw rows + audit columns, view over replaced batches |
 | Silver | `models/silver/` | `slv_<entity>` | Bronze, Silver | typed, deduplicated, conformed; contracts enforced |
 | Gold | `models/gold/` | `fct_<process>`, `dim_<entity>` | Silver, Gold | star schema for consumption; contracts enforced |
 
@@ -22,36 +22,12 @@ Lowercase snake_case, English identifiers, one model = one responsibility. Examp
 
 ## Bronze: raw plus audit, idempotent per batch
 
-Landing files are read through one dispatched macro, so the model is identical on both targets
-(pattern sketch; the real macros live in `dbt_project/macros/`):
-
-```sql
--- models/bronze/brz_olist__orders.sql
--- Raw orders as delivered by the simulator; one landing folder per business day (= batch).
-{{ config(
-    materialized='incremental',
-    incremental_strategy='delete+insert',
-    unique_key='_batch_id'
-) }}
-
-with landing as (
-    -- read_landing exposes _source_file; the batch id is the day folder in that path
-    select *, {{ batch_id_from_path('_source_file') }} as _batch_id
-    from {{ read_landing('orders') }}
-)
-
-select *, current_timestamp as _loaded_at
-from landing
-{% if is_incremental() %}
-where _batch_id not in (select _batch_id from {{ this }})
-{%- if var('reload_batch', none) %}
-   or _batch_id = '{{ var("reload_batch") }}'  -- explicit reprocessing of one day
-{%- endif %}
-{% endif %}
-```
+ADR-004 assigns batch replacement to dlt. Bronze views select explicit columns from
+the corresponding raw source. Preserve duplicates for reconciliation and retain all
+four audit columns. See dbt_project/models/bronze/brz_olist__orders.sql.
 
 Audit columns are mandatory in the final select of every Bronze model: `_batch_id`,
-`_source_file`, `_loaded_at`. Re-running a batch replaces it (delete+insert on `_batch_id`) and
+`_source_file`, `_loaded_at`, `_dlt_load_id`. Re-running a batch replaces it (delete+insert on `_batch_id`) and
 never duplicates it. That is what "idempotent load" means here, and it is tested.
 
 ## Silver: one CTE per responsibility, explicit columns
@@ -127,11 +103,10 @@ Columns without `meta.pii` are non-PII. Guardrails and the security reviewer rea
 ## Engines
 
 Write portable SQL; when a construct differs, put it behind a macro with `adapter.dispatch`
-(`duckdb__read_landing`, `databricks__read_landing`). Model files never branch on `target.type`.
+for engine-specific operations. Model files never branch on `target.type`.
 
 | Concern | DuckDB (local) | Databricks |
 |---|---|---|
-| Read landing files | `read_csv(..., filename=true)` | `read_files(...)` with `_metadata.file_path` |
 | Idempotent batch load | `delete+insert` on `_batch_id` | `replace_where` / `insert_overwrite` on `_batch_id` |
 | Table format | DuckDB native | Delta |
 
