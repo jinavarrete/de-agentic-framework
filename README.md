@@ -7,17 +7,47 @@ would gross merchandise value (GMV) change, and can we recover the correct numbe
 anyone uses it? The plan is to build a reproducible e-commerce pipeline, break it deliberately,
 then compare two ways to investigate the same failures.
 
-**Status · v0.1 release candidate.** dlt loads nine Olist CSVs into DuckDB. dbt transforms
+**[v0.1.0 released](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.1.0).** dlt loads nine Olist CSVs into DuckDB. dbt transforms
 and tests the data. Its 28 models passed 60 data tests. Independent Python calculations matched all
 10,689 day/state groups after correcting a date conversion that affected 3,639 groups.
 [Read the investigation](docs/devlog/2026-12-17.md). Run the Dagster demo with invented
 records or reproduce the full snapshot below. The [continuous integration (CI) workflow](.github/workflows/ci.yml)
 checks the fixture pipeline on pushes and pull requests.
 
+## Architecture in v0.1.0
+
+![Dagster or the Python CLI coordinates the Olist load into DuckDB. Python independently calculates six components from the same CSVs and checks them against Gold.](docs/architecture/olist-technical-v0.1.0.drawio.png)
+
+[Edit in draw.io](docs/architecture/olist-technical-v0.1.0.drawio) ·
+[Model grains and joins](docs/warehouse-design.md) ·
+[Full snapshot CI run](https://github.com/jinavarrete/de-agentic-framework/actions/runs/50139273598)
+
+## Gold dimensional model
+
+The five dimensions describe customers, geography, dates, products and sellers.
+Four transaction facts preserve orders, items, payments and reviews at their own grains.
+The fifth fact aggregates eligible orders by purchase day and state. Item prices and
+review scores are grouped separately per order so multiple reviews cannot inflate GMV.
+
+![Gold tables, composite keys and relationships tested by dbt](docs/architecture/olist-gold-v0.1.0.drawio.png)
+
+[Editable model](docs/architecture/olist-gold-v0.1.0.drawio) ·
+[Gold contracts](dbt_project/models/gold/schema.yml) ·
+[KPI calculation](dbt_project/models/gold/fct_daily_state_kpis.sql)
+
+### How a daily run works
+
+| Diagram | What to look for | Editable source |
+| --- | --- | --- |
+| [Orchestration & execution](docs/architecture/orchestration-v0.1.0.drawio.png) | How Dagster and the CLI share a workspace lock and replay one partition. | [draw.io](docs/architecture/orchestration-v0.1.0.drawio) |
+| [Data quality & reconciliation](docs/architecture/data-quality-v0.1.0.drawio.png) | How an independent CSV calculation caught a timezone error after 60 dbt tests passed. | [draw.io](docs/architecture/data-quality-v0.1.0.drawio) |
+
+## Roadmap
+
 | Milestone | Evidence a reviewer will be able to inspect | Status |
 |---|---|---|
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
-| v0.1 · Local pipeline | SQL models, independent key performance indicator (KPI) checks and a credential-free demo | Local checks passed |
+| v0.1 · Local pipeline | SQL models, independent key performance indicator (KPI) checks and a credential-free demo | Released |
 | v0.2 · Reliability | Reproducible incidents, quarantine and recovery reports | Planned |
 | v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
@@ -33,8 +63,6 @@ Install Git and [uv](https://docs.astral.sh/uv/). Both paths start with a checko
 ```bash
 git clone https://github.com/jinavarrete/de-agentic-framework.git
 cd de-agentic-framework
-# Only while testing the unmerged release candidate:
-git switch codex/portfolio-roadmap
 ```
 
 With GNU Make and a POSIX shell, run these commands.

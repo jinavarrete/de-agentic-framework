@@ -1,7 +1,7 @@
 # Delivery roadmap
 
-Updated 2026-12-17. The local Dagster path and daily backfills are verified. Hosted CI
-and release review remain open. Versions here supersede
+Updated 2026-12-17. [v0.1.0](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.1.0)
+is released. The local Dagster path, daily backfills and hosted CI are verified. Versions here supersede
 delivery dates in earlier ADRs and devlogs. Estimates assume focused work and exclude
 waiting for cloud access. Each release can stand alone as a portfolio example.
 

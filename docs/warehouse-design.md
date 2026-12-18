@@ -1,5 +1,14 @@
 # Local model design review · v0.1
 
+[Warehouse architecture](architecture/olist-technical-v0.1.0.drawio.png) ·
+[Gold dimensional model](architecture/olist-gold-v0.1.0.drawio.png)
+
+The diagrams use icons from the official sites for
+[Dagster](https://dagster.io/site-icons/icon-192.png), [dlt](https://dlthub.com/images/favicon.png),
+[DuckDB](https://duckdb.org/images/favicon/apple-touch-icon.png), [dbt](https://www.getdbt.com/img/site-meta/apple-touch-icon.png),
+[Python](https://www.python.org/static/apple-touch-icon-144x144-precomposed.png) and [GitHub](https://github.githubassets.com/favicons/favicon.png).
+The artwork is embedded in the editable draw.io source for offline viewing.
+
 Decision before SQL: pass with a volume note. Batch replacement belongs in dlt. Bronze views
 preserve one source row including duplicates and load identity without a second copy.
 Silver projects typed business attributes and collapses identical records. Conflicting keys
