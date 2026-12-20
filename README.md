@@ -48,7 +48,7 @@ review scores are grouped separately per order so multiple reviews cannot inflat
 |---|---|---|
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
 | v0.1 · Local pipeline | SQL models, independent key performance indicator (KPI) checks and a credential-free demo | Released |
-| v0.2 · Reliability | Reproducible incidents, quarantine and recovery reports | Planned |
+| [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | Reproducible incidents, quarantine and recovery reports | Scope approved |
 | v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
 | v0.5 · Business value | Reviewed cost and impact report | Planned |

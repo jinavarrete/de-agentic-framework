@@ -6,6 +6,10 @@ these into individual change records. [Backlog](../ROADMAP.md#backlog-beyond-the
 
 ## v0.2 · Reliability and recovery
 
+[Approved scope](2026-12-20_v0.2-reliability/spec.md) ·
+[Acceptance matrix](2026-12-20_v0.2-reliability/acceptance.md).
+Prove the dlt contract separately because v0.1 rejects renamed headers before ingestion.
+
 - **R-3** The simulator replays Olist one business day at a time into
   `data/landing/<YYYY-MM-DD>/<table>.csv`, with configurable start date, number of days and seed.
   Same inputs and seed produce byte-identical output. For every batch it corrupts, it also writes

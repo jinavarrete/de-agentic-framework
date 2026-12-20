@@ -1,0 +1,37 @@
+# v0.2 · Proposed delivery plan
+
+[Scope](spec.md) · [Checks](acceptance.md). No implementation started. All new commands
+below are proposed interfaces. Estimate 7–10 focused days, subject to review.
+
+## 1. Establish the controls (2–3 days)
+
+- [ ] T-13 (R-3) Build the seeded replay, stable manifests and clean A/B/C fixtures.
+- [ ] T-14 (R-4) Add one mutation per run, private twins and independent expected values.
+
+Verify with `make inject-incident` for each scenario and AC-3. Roll back by switching
+back to the unchanged fixture workspace. Keep test artifacts isolated from source data.
+
+## 2. Protect readers and diagnose (3–4 days)
+
+- [ ] T-40a (R-22) Review an ADR for candidate isolation, promotion, crash recovery and
+  reader migration. Prove file handling with a reader open before wiring both entry points.
+- [ ] T-29 (R-14, R-4) Add detection before deduplication, dbt checks, rules and evidence
+  redaction. Keep original v0.1 preflight and run a separate dlt contract test.
+
+Verify with `make investigate`, AC-4 and the blocked-publication portion of AC-18.
+Roll back by retaining the prior generation and disabling candidate promotion.
+
+## 3. Recover and prove parity (2–3 days)
+
+- [ ] T-40b (R-22) Quarantine, bounded retries, manual corrected replay, late records
+  and freshness reporting. T-40a and T-40b together deliver T-40.
+- [ ] T-40c (R-14, R-22) Package the offline demo, CLI/Dagster parity tests, opt-in
+  snapshot rehearsal and sanitized evidence for v0.3. Keep development cases out of
+  the held-out benchmark.
+
+Verify with `make recover`, `make reconcile`, `make check`, AC-18 and AC-25.
+Roll back under the writer lock by restoring the previous verified generation, including
+the matching registry and loader state. Reconcile again before resuming writes.
+
+If one week is a hard limit, review phases 1–2 as an internal milestone. Keep the
+release open until phase 3 passes. Do not count an alert alone as recovery.
