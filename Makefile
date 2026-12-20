@@ -19,6 +19,16 @@ reconcile: ## Compare the full warehouse with original CSVs
 .DEFAULT_GOAL := help
 UV ?= uv
 
+.PHONY: inject-incident
+SCENARIO ?= clean
+START ?= 2018-01-01
+DAYS ?= 3
+SEED ?= 42
+WORKSPACE ?= data/simulations/$(SCENARIO)
+
+inject-incident: ## Generate an isolated daily replay (offline unless SOURCE is set)
+	$(UV) run python -m simulator --workspace "$(WORKSPACE)" --start "$(START)" --days "$(DAYS)" --seed "$(SEED)" --scenario "$(SCENARIO)" $(if $(SOURCE),--source "$(SOURCE)") $(if $(INCIDENT_DAY),--incident-day "$(INCIDENT_DAY)")
+
 .PHONY: help setup lint format typecheck test check clean
 
 help: ## List available targets

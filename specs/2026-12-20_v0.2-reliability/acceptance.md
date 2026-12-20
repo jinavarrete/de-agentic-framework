@@ -1,6 +1,18 @@
 # v0.2 · Acceptance contract
 
-[Scope](spec.md) · [Plan](plan.md). All checks pending. Commands describe future behavior.
+[Scope](spec.md) · [Plan](plan.md). AC-3 verified locally. AC-4, AC-18 and AC-25
+and their subcases remain pending. Only the generation command is implemented.
+
+## AC-3 evidence · 2026-12-20
+
+The [simulator tests](../../tests/test_simulator.py) compare relative paths and SHA-256
+digests for all four scenarios across fresh roots. They also check sampling, source
+integrity, untouched batches, the hidden twin and the hand-calculated fixture values.
+
+Two local Olist duplicate replays for 2018-01-01 through 2018-01-03, seed 42, matched
+across all 37 files. An independent multiset comparison against the original CSVs
+found 233 eligible lines on January 2 and 24 extra copies worth BRL 2,592.51 before
+deduplication. This measures simulated exposure, not a change in published GMV.
 
 ## Reproduction protocol
 

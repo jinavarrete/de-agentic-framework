@@ -1,12 +1,15 @@
-# v0.2 · Proposed delivery plan
+# v0.2 · Delivery plan
 
-[Scope](spec.md) · [Checks](acceptance.md). No implementation started. All new commands
-below are proposed interfaces. Estimate 7–10 focused days, subject to review.
+[Scope](spec.md) · [Checks](acceptance.md). Approved in 857c1a6.
+Only the [simulator](../../simulator/README.md) is available so far.
 
 ## 1. Establish the controls (2–3 days)
 
-- [ ] T-13 (R-3) Build the seeded replay, stable manifests and clean A/B/C fixtures.
-- [ ] T-14 (R-4) Add one mutation per run, private twins and independent expected values.
+- [x] T-13 (R-3) Build the seeded replay, stable manifests and clean A/B/C fixtures.
+- [x] T-14 (R-4) Add one mutation per run, private twins and independent expected values.
+
+2026-12-20 working tree evidence in [AC-3](acceptance.md). All four Make scenarios
+generated three daily batches. Commit reference pending the implementation commit.
 
 Verify with `make inject-incident` for each scenario and AC-3. Roll back by switching
 back to the unchanged fixture workspace. Keep test artifacts isolated from source data.
