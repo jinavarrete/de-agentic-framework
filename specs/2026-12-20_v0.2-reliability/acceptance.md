@@ -3,6 +3,10 @@
 [Scope](spec.md) · [Plan](plan.md). AC-3, AC-4 and AC-4a verified locally on fixtures.
 AC-18, AC-18a, AC-25 and AC-25a have local recovery evidence below.
 
+Verification covers simulator a5d8da4, isolation and diagnosis 537a485, and recovery
+a44e20d. Local `make check` passed 75 tests. The simulator suite passed separately
+with the additional Windows rename regression. Hosted checks are recorded in GitHub Actions.
+
 ## AC-3 evidence · 2026-12-20
 
 The [simulator tests](../../tests/test_simulator.py) compare relative paths and SHA-256

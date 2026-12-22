@@ -4,8 +4,36 @@
 
 This project starts with a simpler question. If a daily batch repeats order items, how much
 would gross merchandise value (GMV) change, and can we recover the correct number before
-anyone uses it? The plan is to build a reproducible e-commerce pipeline, break it deliberately,
-then compare two ways to investigate the same failures.
+anyone uses it? The pipeline now reproduces three failures and checks each repair. The next
+experiment compares rules with a read-only agent on new cases.
+
+[Browse versions and run them side by side](VERSIONS.md) | [Release history](https://github.com/jinavarrete/de-agentic-framework/releases)
+
+## Daily recovery in v0.2.0
+
+On January 2, 2018, the Olist sample contained 233 eligible item lines. Replaying 24
+of them would have added **BRL 2,592.51** to GMV. The pipeline blocked the simulated
+delivery before publication. Readers kept the previous verified data throughout recovery.
+
+![Daily checks, quarantine, corrected replay and atomic DuckDB publication](docs/architecture/daily-recovery-v0.2.0.drawio.png)
+
+[Edit in draw.io](docs/architecture/daily-recovery-v0.2.0.drawio) |
+[Recovery walkthrough](docs/recovery.md) |
+[Results and timings](specs/2026-12-20_v0.2-reliability/acceptance.md)
+
+After [local setup](#try-it-locally), run the offline rehearsal in a fresh workspace.
+
+```sh
+make recovery-demo WORKSPACE=data/demo-recovery SCENARIO=duplicates
+```
+
+A missing column, a spike in nulls and duplicate items each triggered quarantine.
+After correction, all 19 Silver and Gold tables matched a clean rebuild. Repeating
+the correction preserved the published generation. A separate late item changed
+only its original day's GMV by BRL 152. These are controlled experiments on real
+source files. A human supplies the corrected partition.
+
+## Snapshot baseline
 
 **[v0.1.0 released](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.1.0).** dlt loads nine Olist CSVs into DuckDB. dbt transforms
 and tests the data. Its 28 models passed 60 data tests. Independent Python calculations matched all
@@ -48,7 +76,7 @@ review scores are grouped separately per order so multiple reviews cannot inflat
 |---|---|---|
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
 | v0.1 · Local pipeline | SQL models, independent key performance indicator (KPI) checks and a credential-free demo | Released |
-| [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | [Daily replay](simulator/README.md), [quarantine and recovery](docs/recovery.md) | In progress |
+| [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | [Daily replay](simulator/README.md), [quarantine and recovery](docs/recovery.md) | Verified |
 | v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
 | v0.5 · Business value | Reviewed cost and impact report | Planned |

@@ -1,6 +1,6 @@
 ---
 id: 2026-12-20_v0.2-reliability
-status: IN_PROGRESS
+status: VERIFIED
 owner: human
 approved_by: maintainer (explicit approval, 2026-12-20)
 autonomy: human-approval
