@@ -63,6 +63,16 @@ def load_batch(root: Path, batch: str, files: dict[str, Path]) -> None:
         )
         for table, path in files.items()
     ]
+    # Entire purchase days can lack review text. Preserve the Bronze projection
+    # even on the first load, before dlt has observed a non-null value.
+    for resource in resources:
+        if resource.name == "order_reviews":
+            resource.apply_hints(
+                columns={
+                    "review_comment_title": {"data_type": "text", "nullable": True},
+                    "review_comment_message": {"data_type": "text", "nullable": True},
+                }
+            )
     pipeline.run(
         resources,
         loader_file_format="parquet",

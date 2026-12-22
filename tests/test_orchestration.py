@@ -15,7 +15,8 @@ from devtools.query import main as query
 from orchestration.__main__ import main
 from orchestration.definitions import days, defs, materialize
 from orchestration.fixtures import write_day
-from orchestration.pipeline import Batch, writer
+from orchestration.pipeline import Batch, dbt, writer
+from orchestration.publication import current
 
 
 @pytest.fixture
@@ -76,17 +77,26 @@ def test_daily(root: Path) -> None:
         write_day(landing / str(day), day)
         batch(day, "cli").run()
         materialize(batch(day, "dagster"))
-    original = business_rows(root / "cli")
+    cli = current(root / "cli")
+    dagster = current(root / "dagster")
+    assert cli
+    assert dagster
+    original = business_rows(cli)
     assert len(original) == 2
-    assert original == business_rows(root / "dagster")
+    assert original == business_rows(dagster)
     write_day(landing / str(first), first, price=17)
     materialize(batch(first, "dagster"))
-    revised = business_rows(root / "dagster")
+    updated = current(root / "dagster")
+    assert updated
+    revised = business_rows(updated)
+    assert business_rows(dagster) == original
     assert revised[0][2] == 37
     assert revised[1] == original[1]
     # A fresh target receives both corrected partitions before a single full rebuild.
     batch(first, "clean").ingest()
-    batch(second, "clean").run()
+    batch(second, "clean").ingest()
+    dbt("build", root / "clean")
+    batch(second, "clean").check()
     assert revised == business_rows(root / "clean")
     with duckdb.connect(str(root / "clean/warehouse.duckdb")) as db:
         db.execute("update fct_daily_state_kpis set gmv=0")

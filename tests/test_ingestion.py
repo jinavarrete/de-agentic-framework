@@ -2,6 +2,7 @@ import csv
 import subprocess
 import sys
 from collections.abc import Iterator
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +14,7 @@ from dlt.pipeline.exceptions import PipelineStepFailed
 
 from ingestion.loader import load_batch
 from ingestion.sources import FILES, HEADERS
+from orchestration.fixtures import write_day
 
 
 @pytest.fixture(autouse=True)
@@ -105,3 +107,20 @@ def test_contract(tmp_path: Path, bad: str) -> None:
     with duckdb.connect(str(tmp_path / "warehouse.duckdb"), read_only=True) as db:
         assert db.execute("select _batch_id from raw_olist.items").fetchall() == [("A",)]
         assert db.execute("select _batch_id from raw_olist.new_table").fetchall() == [("B",)]
+
+
+def test_empty_review_text_on_first_day(tmp_path: Path) -> None:
+    write_day(tmp_path, date(2018, 1, 1))
+    path = tmp_path / "olist_order_reviews_dataset.csv"
+    original = path.read_text(encoding="utf8")
+    path.write_text(
+        original.replace(",OK,Example,", ",,,").replace(",Great,Example,", ",,,"), encoding="utf8"
+    )
+    load_batch(tmp_path, "A", {"order_reviews": path})
+    path.write_text(original, encoding="utf8")
+    load_batch(tmp_path, "B", {"order_reviews": path})
+    with duckdb.connect(str(tmp_path / "warehouse.duckdb"), read_only=True) as db:
+        assert db.execute("""
+            select _batch_id, count(*),count(review_comment_title), count(review_comment_message)
+            from raw_olist.order_reviews group by 1 order by 1
+        """).fetchall() == [("A", 2, 0, 0), ("B", 2, 2, 2)]

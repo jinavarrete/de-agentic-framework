@@ -1,0 +1,68 @@
+{
+  "format_version": 1,
+  "date": "2026-12-22",
+  "code_base": "537a485",
+  "implementation": "a44e20d",
+  "source": "Olist",
+  "source_sha256": {
+    "olist_customers_dataset.csv": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+    "olist_geolocation_dataset.csv": "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6",
+    "olist_order_items_dataset.csv": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+    "olist_order_payments_dataset.csv": "4f713964f2815dbbaa40b9488268c55aac3627bfce5aa96cf58d1f3616de3cc0",
+    "olist_order_reviews_dataset.csv": "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7",
+    "olist_orders_dataset.csv": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+    "olist_products_dataset.csv": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+    "olist_sellers_dataset.csv": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+    "product_category_name_translation.csv": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278"
+  },
+  "seed": 42,
+  "window": [
+    "2018-01-01",
+    "2018-01-02"
+  ],
+  "recovered_gmv_brl": "32263.21",
+  "day_state_groups": 35,
+  "cases": [
+    {
+      "check": "header",
+      "affected_count": null,
+      "potential_gmv_brl": null,
+      "recovery_seconds": 151.453,
+      "incident_to_publication_seconds": 152.232,
+      "repeat_seconds": 8.266,
+      "lag_days": 0,
+      "repeat_status": "UNCHANGED",
+      "matched_tables": 19
+    },
+    {
+      "check": "bronze.seller_id.not_null",
+      "affected_count": 187,
+      "potential_gmv_brl": null,
+      "recovery_seconds": 149.375,
+      "incident_to_publication_seconds": 149.99,
+      "repeat_seconds": 9.141,
+      "lag_days": 0,
+      "repeat_status": "UNCHANGED",
+      "matched_tables": 19
+    },
+    {
+      "check": "raw.unique_item",
+      "affected_count": 24,
+      "potential_gmv_brl": "2592.51",
+      "recovery_seconds": 148.672,
+      "incident_to_publication_seconds": 149.318,
+      "repeat_seconds": 9.734,
+      "lag_days": 0,
+      "repeat_status": "UNCHANGED",
+      "matched_tables": 19
+    }
+  ],
+  "late_item": {
+    "through": "2018-01-03",
+    "changed_day": "2018-01-02",
+    "added_brl": "152.00",
+    "final_gmv_brl": "63549.94",
+    "matched_tables": 19,
+    "day_state_groups": 56
+  }
+}

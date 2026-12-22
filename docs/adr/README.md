@@ -16,3 +16,4 @@ by which ADR; its text stays as it was.
 | [006](006-business-layer.md) | Business layer: business case per agent, ROI ledger and versioned assumptions | Accepted |
 | [007](007-local-parquet.md) | Stage local dlt load packages as Parquet | Proposed |
 | [008](008-workspace-lock.md) | Single local writer per warehouse | Proposed |
+| [009](009-daily-publication.md) | Publish daily warehouses by generation | Proposed |
