@@ -54,3 +54,29 @@ the Olist source hashes, candidate registry and blind page before sealing, then
 reloaded 40 reviewed cases with `evals.freeze.verify_frozen`. The schedule commits
 to 120 pairs with seed 42. No arm was scored. The full campaign manifest, prompt,
 model, rate card and spending approval remain separate phase 3 gates.
+
+## Phase 2 offline verification (2026-12-22)
+
+The [worker](../../agents/README.md) uses scripted development replies.
+The full local suite passed 111 tests with one sqlglotrs deprecation warning.
+After the JSON serialization fix, the evaluation suite passed 35 tests. The local example used two scripted calls
+and one lookup. A BRL 5 duplicate across two orders produced BRL 5 GMV and
+BRL 2.50 average order value deltas, with zero late-rate and review-score changes.
+
+- AC-15. Rejected unknown tools, private data requests, writes, SQL, Git actions
+  and undeclared arguments. A separate interpreter rejected injected review text
+  without creating files. The worker refuses to run with evaluator modules loaded.
+  A missing citation, malformed JSON and an outage have explicit outcomes.
+- AC-16. Controlled-clock deadlines, model and tool limits, unpriced requests,
+  input and output limits and both spending caps gate dispatch. A restarted
+  ledger blocked subsequent requests after uncertain usage.
+- AC-17. Parsed local OTLP JSON, verified a single root, parent IDs, child counts,
+  model ID and fake usage totals. Two calls at 100 input and 10 output tokens
+  apiece with artificial rates of 100 and 200 nanodollars per token yielded
+  24,000 simulated nanodollars. No real charges. Canary values were absent.
+
+No held-out packet was supplied to either method. No provider credentials,
+production prices or live performance claims were used. The process boundary
+limits the exposed interface and imports. It is not an OS sandbox for arbitrary
+third-party code. A live deployment still requires a reviewed provider configuration,
+an authorized budget and a separately frozen campaign manifest.

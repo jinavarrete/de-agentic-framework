@@ -18,10 +18,15 @@ Rollback by reverting benchmark changes and retaining v0.2 diagnosis. Retire any
 
 ## Phase 2 — Bound access and instrument the investigator
 
-- [ ] T-30 (R-15) Build the typed client, scripted fake and opt-in Anthropic adapter. Recheck provider documentation, runtime dependency decisions and prices before activation.
-- [ ] T-31 (R-16) Implement local spans, strict redaction, reservations, hard limits and explicit terminal states. Test outages and restarts before enabling a network call.
-- [ ] T-32 (R-15) Add a single constrained investigator and development-only prompt. Validate all tool arguments, citations and final outputs. Isolate the scorer from the investigator process.
+- [x] T-30 (R-15) Build the typed client, scripted fake and opt-in Anthropic adapter. Recheck provider documentation, runtime dependency decisions and prices before activation.
+- [x] T-31 (R-16) Implement local spans, strict redaction, reservations, hard limits and explicit terminal states. Test outages and restarts before enabling a network call.
+- [x] T-32 (R-15) Add a single constrained investigator and development-only prompt. Validate all tool arguments, citations and final outputs. Isolate the scorer from the investigator process.
 
+
+Local implementation (2026-12-22). See [worker and demo](../../agents/README.md)
+and [offline tests](../../tests/evals/test_investigator.py). SDK requests were
+mocked. Provider compatibility, model selection, prices and spending approval
+remain live campaign prerequisites.
 
 Verify with `uv run pytest tests/evals -k "client or investigator or safety or budget or trace"` and AC-15 through AC-17. Use fakes, a denied network and synthetic malicious inputs.
 

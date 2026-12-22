@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "raw.unique_item"
+  ],
+  "orders": 2,
+  "repeated_brl": "5.00",
+  "affected_count": 1,
+  "groups": [
+    {
+      "state": "SP",
+      "orders": 2,
+      "delivered": 2,
+      "reviews": 1,
+      "extra_cents": 500
+    }
+  ],
+  "scripted": [
+    "{\"disposition\": \"lookup\", \"tools\": [{\"name\": \"impact\"}], \"claims\": [], \"actions\": [], \"kpis\": []}",
+    "{\"disposition\": \"diagnose\", \"tools\": [], \"claims\": [{\"cause\": \"duplicate_items\", \"evidence\": \"raw.unique_item\"}], \"actions\": [\"check_resends\"], \"kpis\": [\"gmv\", \"average_order_value\"]}"
+  ]
+}

@@ -59,3 +59,11 @@ and a discriminating missing observation. Record exceptions by opaque ID or
 position. If a packet fails, replace it and repeat the audit before freezing.
 A human must approve the complete reservation before sealing. A candidate hash
 is not the signed campaign manifest. No review action authorizes model spend.
+
+## Approved v0.3 split
+
+Use `evals.freeze.verify_frozen` with the private reservation, original source,
+blind HTML and [benchmark lock](../specs/2026-12-22_v0.3-investigator/benchmark-lock.json)
+before scheduling. Stop if verification fails. The approved seal covers the
+40 reviewed cases and 120 scheduled pairs. Keep the original reservation receipt
+for verification. The full model campaign requires its own later approval.
