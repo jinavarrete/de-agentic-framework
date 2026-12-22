@@ -40,6 +40,8 @@ Prove the dlt contract separately because v0.1 rejects renamed headers before in
 
 ## v0.3 · One read-only investigator
 
+[Approved scope](2026-12-22_v0.3-investigator/spec.md) | [Evaluation protocol](2026-12-22_v0.3-investigator/protocol.md) | [Acceptance](2026-12-22_v0.3-investigator/acceptance.md)
+
 ### Business case
 
 On-call engineers already have an alert. They need a cause, affected metrics and a safe

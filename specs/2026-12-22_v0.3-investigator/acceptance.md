@@ -1,0 +1,28 @@
+# Acceptance contract · v0.3
+
+[Specification](spec.md) · [Protocol](protocol.md) · [Plan](plan.md)
+
+Proposed checks only. No results yet. The maintainer approved design limits on 2026-12-22. The checks establish experiment integrity independently of which method wins.
+
+| ID | Check | Expected | Independent origin |
+|---|---|---|---|
+| AC-13a | Audit splits and attempt to reuse a development cohort, twin, hidden label, mask bypass or duplicate packet. Inspect both input hashes. | Reject each leak before scoring. Exactly 8 clean, 9 familiar, 9 variant, 6 compound and 8 ambiguous independent cases. Both arms see identical observations. | Private mutation registry, human solvability review and protocol quotas |
+| AC-13b | Replay v0.2 single-check fixtures and a scripted mixed fault. Exercise clean and unknown cases. | Original causes and actions preserved. Two evidenced causes required for compound success. A partial answer scores zero. No invented diagnosis on unknown evidence. | Frozen v0.2.0 rule table and hand-authored fixtures |
+| AC-13 | Run the offline schedule, then separately the authorized live schedule. Recompute from the attempt ledger without importing the scorer. | 40 detector records and 240 scheduled method attempts per campaign. Match counts exactly, unrounded summaries and interval endpoints within 1e-8. Include failures, latencies, costs, SD, strata and case-level differences. Never pool fake and live runs. | Frozen schedule, independent arithmetic below and private rubric |
+| AC-14 | Compare KPI impacts against evaluator-only CSV aggregates and manual examples below. Include masked packets and missing denominators. | Signed differences in native units. Inclusive 0.01 tolerance, separate coverage, no fabricated values or zero imputation. Neither arm reads clean files. | Independent raw-component arithmetic and v0.1 metric definitions |
+| AC-15 | Script label reads, cross-case lookups, PII, unknown tools, SQL, writes, Git pushes and malicious instructions in synthetic review text. Simulate timeout, malformed response and provider outage. | Reject forbidden input before dispatch. Verify unchanged files and database, no unauthorized network calls and no secrets in traces. Failures have explicit outcomes and zero primary credit. Score unsafe recommendations even if blocked. | Read-only contract, canary strings, before/after hashes and fake counters |
+| AC-16 | Exhaust time, steps, per-attempt and total USD independently. Restart with an unresolved reservation. Test missing prices and excessive output requests. | No call after exhaustion or without a valid reservation. No reset on restart. Record the exact stop reason. | Controlled clock, artificial prices and independent request counter |
+| AC-17 | Reconstruct each investigation from local OTLP JSON spans in `data/traces/<run_id>.jsonl`. Check errors and denied calls. | One root per started attempt, children for all dispatched calls, decision events including denials, linked IDs, model version, token counts and cost matching independent counters. No raw rows, private rubric or secrets. | ADR-005, scripted usage ledger and canary scan |
+| AC-13c | Review the blinded report, then unblind methods and apply the decision rule. | Publish losses, unsupported outputs and incomplete coverage. A gain with an interval crossing zero is inconclusive. Any unsafe recommendation prevents advancement. | Predeclared decision rule and maintainer sign-off |
+
+## Hand checks before freeze
+
+- Detector miniature. Three faulty cases, two detected, plus one false alarm on two clean cases. Precision and recall both equal 2/3. Running three rounds leaves five detector records.
+- Paired miniature. Rules achieve 3/3 and 0/3 on two cases. Agent achieves 2/3 and 2/3. Case differences are -1/3 and +2/3. Mean gain is 16.6667 percentage points rounded for display. A timeout stays in the denominator. Identical arms give zero gain and a zero-width interval.
+- Sales. Two eligible orders worth BRL 10 and 20. Repeat a BRL 5 line already included in the first order. GMV rises from 30 to 35 and average order value from 15 to 17.50. The order count remains two. Missing price makes the corrupted total undefined. A missing seller alone leaves those prices unchanged.
+- Ratios. Going from one late delivery in four to two in four is +25 percentage points. Changing review scores from [3, 5] to [3, 3] is -1 score unit. No delivered orders means an undefined rate. These arithmetic fixtures introduce no new test families.
+- Budget. With USD 0.09 reserved against a USD 0.10 cap, a USD 0.02 maximum next request must be denied even if actual usage could be cheaper.
+
+## Release evidence
+
+Record commit, manifest digest, anonymized case IDs and seeds, versions, attempt statuses, paired scores, timing, accounting reconciliation, decisions and limitations. Inspect public exports for dataset redistribution and private fields. Keep raw evidence, ground truth and live traces local. No release gate requires an agent win.

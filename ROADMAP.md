@@ -2,17 +2,18 @@
 
 [Version guide](VERSIONS.md) | [v0.2.0 recovery results](specs/2026-12-20_v0.2-reliability/acceptance.md)
 
-Daily recovery is verified locally. The next experiment is v0.3 investigation.
- [v0.1.0](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.1.0)
-is released. The local Dagster path, daily backfills and hosted CI are verified. Versions here supersede
-delivery dates in earlier ADRs and devlogs. Estimates assume focused work and exclude
+[v0.2.0](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.2.0) is released.
+The [v0.3 specification](specs/2026-12-22_v0.3-investigator/spec.md) is approved.
+The proposed [experiment](specs/2026-12-22_v0.3-investigator/protocol.md) compares rules with a read-only investigator on 40 held-out cases. A valid negative result is publishable.
+
+Versions here supersede delivery dates in earlier ADRs and devlogs. Estimates assume focused work and exclude
 waiting for cloud access. Each release can stand alone as a portfolio example.
 
 | Release | Effort | Exit evidence | Evidence for the series |
 |---|---|---|---|
 | [v0.1 · Local pipeline](specs/2026-12-01_v0.1-foundation/plan.md) | 1–2 weeks | Timed offline fixture demo, tested star schema, four reconciled KPIs | How to reproduce a warehouse locally |
 | [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | Complete | Clean, failed and recovered batches with independent totals | How repeated items can distort GMV |
-| v0.3 · Investigation | 1–2 weeks | Paired benchmark with costs, failures and reproducible scoring | When does a model improve on a runbook? |
+| [v0.3 · Investigation](specs/2026-12-22_v0.3-investigator/plan.md) | 1–2 weeks proposed | Paired diagnosis, uncertainty, safety, cost and latency | When does a model improve on a runbook? |
 | v0.4 · Portability | 1–2 weeks | Engine parity report, PySpark plans and measured trade-offs | What changed moving to Databricks? |
 | v0.5 · Governance and value | 1 week | Reviewed one-page report, assumptions and operational limits | Prepare evidence for the final case study |
 | v1.0 · Portfolio release | 1 week | Fresh-clone rehearsal, tagged release and short walkthrough | Results, limitations and architecture decisions |
