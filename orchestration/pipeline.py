@@ -4,6 +4,7 @@ import csv
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ from ingestion.loader import load_batch
 from ingestion.sources import FILES, HEADERS
 from orchestration.diagnostics import BlockedError, check_items, failed_test, record
 from orchestration.publication import current, prepare, promote
+from orchestration.recovery import check_source, hashes, previous_input, receipt, validate_day
 
 PROJECT = Path("dbt_project").resolve()
 
@@ -62,6 +64,7 @@ class Batch:
     target: Path
     snapshot: bool = False
     window_end: date | None = None
+    correction: bool = False
 
     @property
     def key(self) -> str:
@@ -127,55 +130,107 @@ class Execution:
         self.root = root
         self.base: Path | None = None
         self.batch: Batch | None = None
-        self.request: Batch | None = None
+        self.request: Batch
         self.published = False
+        self.unchanged = False
+        self.attempts = 1
+        self.frozen: Path | None = None
+        self.started: float
 
     def load(self, request: Batch) -> None:
-        """Freeze the daily delivery before writing private Raw tables."""
+        """Freeze a delivery before attempting any database writes."""
+        self.started = time.monotonic()
         self.request = request
-        with self._observe():
-            self._load(request)
+        if not request.snapshot:
+            check_source(request.source)
+        self._attempt(build=False)
 
-    @contextmanager
-    def _observe(self) -> Iterator[None]:
-        try:
-            yield
-        except Exception as exc:
-            if self.request and not self.request.snapshot and not self.published:
-                record(self.root, self.base, self.request.day, exc, self.request.window_end)
-            raise
+    def finish(self) -> None:
+        """On a transient build failure retry the entire batch from its frozen copy."""
+        if self.batch is None:
+            raise RuntimeError("Daily publication requires a complete run")
+        self._attempt(build=True)
+
+    def _attempt(self, *, build: bool) -> None:
+        reload_batch = not build
+        while True:
+            try:
+                if reload_batch:
+                    self._load(self.request)
+                if build:
+                    self._finish()
+                return
+            except Exception as exc:
+                if self.request.snapshot or self.published:
+                    raise
+                transient = isinstance(
+                    exc,
+                    (TimeoutError, ConnectionError, InterruptedError, subprocess.TimeoutExpired),
+                )
+                if transient and self.attempts < 3:
+                    time.sleep(self.attempts)
+                    self.attempts += 1
+                    reload_batch = True
+                    continue
+                record(
+                    self.root,
+                    self.base,
+                    self.request.day,
+                    exc,
+                    self.request.window_end,
+                    source=self.frozen or self.request.source,
+                    attempts=self.attempts,
+                    transient=transient,
+                )
+                raise
 
     def _load(self, request: Batch) -> None:
         if request.snapshot:
             self.batch = request
         else:
             self.base = current(self.root)
-            candidate = prepare(self.root, self.base, request.source)
-            self.batch = Batch(request.day, candidate / "input", candidate)
+            source = self.frozen or request.source
+            if request.correction:
+                previous = previous_input(self.base, request.day)
+                if self.base and previous and hashes(previous) == hashes(source):
+                    self.batch = Batch(request.day, previous, self.base)
+                    self.unchanged = True
+                    return
+            candidate = prepare(self.root, self.base, source)
+            self.frozen = candidate / "input"
+            self.batch = Batch(request.day, self.frozen, candidate)
+            if request.correction:
+                validate_day(self.frozen, request.day, previous)
         self.batch.ingest()
         if not request.snapshot:
             check_items(self.batch.target, self.batch.key)
 
-    def finish(self) -> None:
-        """Require a successful build and full reconciliation before promotion."""
-        with self._observe():
-            self._finish()
-
     def _finish(self) -> None:
         if self.batch is None:
-            raise RuntimeError("Daily publication requires a complete run")
+            raise RuntimeError("Missing batch")
         batch = self.batch
-        try:
-            dbt("build", batch.target)
-        except subprocess.CalledProcessError as exc:
-            failure = failed_test(batch.target)
-            if failure:
-                raise failure from exc
-            raise
+        if not self.unchanged:
+            try:
+                dbt("build", batch.target)
+            except subprocess.CalledProcessError as exc:
+                failure = failed_test(batch.target)
+                if failure:
+                    raise failure from exc
+                raise
         values = batch.metrics()
         if not batch.snapshot:
-            promote(self.root, self.base, batch.target)
+            if not self.unchanged:
+                promote(self.root, self.base, batch.target)
             self.published = True
+            receipt(
+                self.root,
+                batch.target,
+                batch.day,
+                self.started,
+                self.attempts,
+                self.unchanged,
+                self.request.window_end,
+            )
         print(*values, sep="\n")
 
 

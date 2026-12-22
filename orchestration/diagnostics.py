@@ -7,6 +7,8 @@ from uuid import uuid4
 
 import duckdb
 
+from orchestration.recovery import quarantine
+
 RULE_VERSION = "1"
 RULES = {
     "header": ("schema_drift", "Confirm the source header and request a corrected file."),
@@ -105,7 +107,15 @@ def diagnose(evidence: dict[str, object]) -> dict[str, object]:
 
 
 def record(
-    root: Path, base: Path | None, day: date, exc: Exception, window_end: date | None = None
+    root: Path,
+    base: Path | None,
+    day: date,
+    exc: Exception,
+    window_end: date | None = None,
+    *,
+    source: Path,
+    attempts: int,
+    transient: bool,
 ) -> None:
     """Write the diagnostic input separately from the rule output."""
     failure = exc if isinstance(exc, BlockedError) else BlockedError("unknown", "daily")
@@ -133,6 +143,16 @@ def record(
     folder.mkdir(parents=True)
     for name, data in [("evidence", evidence), ("diagnosis", diagnose(evidence))]:
         (folder / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
+    status = "FAILED" if transient else "QUARANTINED"
+    if not transient:
+        quarantine(folder, source, failure.check)
+    (folder / "status.json").write_text(
+        json.dumps({"status": status, "attempts": attempts}), encoding="utf8"
+    )
+    opened = root / "open"
+    opened.mkdir(exist_ok=True)
+    if not (opened / str(day)).exists():
+        (opened / str(day)).write_text(attempt, encoding="ascii")
     pending = folder / "pending"
     pending.write_text(attempt, encoding="ascii")
     pending.replace(root / "LAST_FAILURE")
@@ -142,5 +162,7 @@ def investigate(root: Path) -> None:
     """Print the latest recorded failure and its versioned diagnosis."""
     attempt = (root / "LAST_FAILURE").read_text(encoding="ascii")
     folder = root / "incidents" / attempt
-    for name in ("evidence", "diagnosis"):
+    for name in ("evidence", "diagnosis", "status"):
+        if not (folder / f"{name}.json").exists():
+            continue
         print((folder / f"{name}.json").read_text(encoding="utf8"))

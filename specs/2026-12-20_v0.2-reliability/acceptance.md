@@ -1,7 +1,7 @@
 # v0.2 · Acceptance contract
 
 [Scope](spec.md) · [Plan](plan.md). AC-3, AC-4 and AC-4a verified locally on fixtures.
-AC-18 and AC-18a have partial evidence. Recovery and AC-25 are pending phase 3.
+AC-18, AC-18a, AC-25 and AC-25a have local recovery evidence below.
 
 ## AC-3 evidence · 2026-12-20
 
@@ -59,6 +59,45 @@ excluding simulation, with other tests running. They do not measure recovery tim
 Separate fixtures confirm zero exposure on canceled or unavailable orders and
 unknown exposure when repeated prices conflict.
 
+## Phase 3 recovery evidence · 2026-12-22
+
+[Run the demo](../../docs/recovery.md) · [Input hashes and aggregate results](recovery-evidence.json)
+
+AC-18 and AC-18a. Used a copy of the verified January 1 generation for each
+experiment. The simulator mutated January 2 in three independent workspaces.
+Each failed delivery stayed out of CURRENT. Compared all nine quarantined files
+against the rejected delivery and SHA-256 manifest. Moved evaluator labels and
+twins out of the workspace before diagnosis. Supplied a separately generated
+clean partition from the same source snapshot. Verified all 19 Silver and Gold
+relations against a fresh build using symmetric EXCEPT ALL after both attempts.
+
+| Failed check | Corrected input to publication (s) | Detection to publication (s) | Second run (s) |
+|---|---:|---:|---:|
+| Missing price column | 151.453 | 152.232 | 8.266 |
+| 187 missing sellers | 149.375 | 149.990 | 9.141 |
+| 24 repeated lines | 148.672 | 149.318 | 9.734 |
+
+Every case returned to zero lag and BRL 32,263.21 across 35 day/state groups.
+Repeated repairs retained the generation ID. These are single Windows runs with
+concurrent workloads and immediate resupply. The times exclude simulator setup
+and the independent rebuild. They do not estimate production downtime.
+Windows denied a staging rename once before the drift run. Repeated in a fresh
+directory and added a bounded rename regression test.
+
+AC-25. Withheld one real BRL 152 item from a multi-item order until January 3
+was published. Replaced January 2 twice. Its GMV rose from BRL 25,163 to
+25,315. January 1 and 3 retained BRL 6,948.21 and BRL 31,286.73 respectively.
+All 19 tables matched a fresh three-day rebuild with zero duplicate item keys.
+Source verification covered 56 groups. Recomputed all four overall KPIs from
+independent CSV components for each repaired workspace.
+
+AC-25a. The [fixture checks](../../tests/test_recovery.py) cover backoff, an interrupt
+after ingestion, a failed correction, an interruption after promotion, and a late
+BRL 5 item through CLI and Dagster. The offline duplicate demo restored the batch
+in 21.984 seconds against a 120-second fixture target. The target excludes real
+Olist runs. Repeated make recover and make reconcile on the demo confirmed
+BRL 200, with no new generation. Keep these scenarios out of held-out cases.
+
 ## Reproduction protocol
 
 Use invented records for three consecutive days A/B/C, seed 42. Start each case in
@@ -68,7 +107,7 @@ For B use ten eligible items on ten orders at BRL 10 each, one purchase day and 
 The clean reference is BRL 100 and ten orders. A single exact repeat risks BRL 10 of
 overstatement in a naive sum. Published GMV must never include that extra BRL 10.
 
-Proposed Make inputs: WORKSPACE, START, DAYS, SEED, SCENARIO and CORRECTION.
+Make inputs: WORKSPACE, START, DAYS, SEED, SCENARIO and CORRECTION.
 Run `make inject-incident` with SCENARIO set to clean, drift, nulls or duplicates.
 Run the pipeline against that workspace, then `make investigate`, `make recover`
 with a maintainer-supplied corrected folder and `make reconcile`. Report explicit
@@ -83,7 +122,7 @@ reads private labels. Keep a versioned, sanitized report with commit and input h
 | AC-18 | Query published Silver and Gold before failure, while blocked and after correction. Repeat recovery. | A unchanged during failure, B quarantined. After recovery B totals BRL 100 and ten orders. Second recovery makes no business change. All six components and four KPIs match by day and state. | Hand totals above and independent computation from pristine CSVs |
 | AC-18a | Simulate first-run failure, invalid correction, concurrent writer and interruption on either side of promotion. | No partial state. No baseline means unavailable. Failed repairs preserve prior data and original evidence. Second writer refused. Restart selects the last complete publication. | R-22 and single-writer contract |
 | AC-25 | Interrupt after load, retry, then add one late BRL 5 item to an existing B order after C. Replay B twice. | B reaches BRL 105 for ten orders. A and C unchanged. No duplicate keys. Business rows match a clean full rebuild through both engines. | Independent corrected fixture and manual arithmetic |
-| AC-25a | Force persistent transient failure and separately an invalid file. Use a controlled clock. | Three attempts with 1 s and 2 s delays then FAILED. Invalid file quarantined on first attempt. Lag warning at one day, zero after correction. Time real fixture recovery separately against the proposed 120 s target. | Proposed R-22 policy pending approval |
+| AC-25a | Force persistent transient failure and separately an invalid file. Use a controlled clock. | Three attempts with 1 s and 2 s delays then FAILED. Invalid file quarantined on first attempt. Lag warning at one day, zero after correction. Time real fixture recovery separately against the 120 s target. | Approved R-22 policy |
 
 Compare sorted business rows across all Silver and Gold tables, excluding only generated
 load metadata. Verify metadata separately against the registry. Compare money in cents

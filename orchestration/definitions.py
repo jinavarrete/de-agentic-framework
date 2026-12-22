@@ -22,13 +22,20 @@ ordered = [k for k in TopologicalSorter(dependencies).static_order() if k in dep
 
 
 def assets(
-    source: Path, target: Path, *, snapshot: bool = False, window_end: date | None = None
+    source: Path,
+    target: Path,
+    *,
+    snapshot: bool = False,
+    window_end: date | None = None,
+    request: Batch | None = None,
 ) -> list[dg.AssetsDefinition]:
     """Bind the same graph to separate fixture, daily and full workspaces."""
 
     def batch(context: dg.AssetExecutionContext) -> Batch:
         day = date.fromisoformat(context.partition_key)
-        return Batch(day, source if snapshot else source / str(day), target, snapshot, window_end)
+        return request or Batch(
+            day, source if snapshot else source / str(day), target, snapshot, window_end
+        )
 
     @dg.multi_asset(specs=sources, partitions_def=days, required_resource_keys={"writer_lock"})
     def raw(context: dg.AssetExecutionContext) -> Iterator[dg.MaterializeResult[None]]:
@@ -60,7 +67,13 @@ def materialize(batch: Batch) -> None:
     """Execute a single partition locally without a daemon."""
     source = batch.source if batch.snapshot else batch.source.parent
     dg.materialize(
-        assets(source, batch.target, snapshot=batch.snapshot, window_end=batch.window_end),
+        assets(
+            source,
+            batch.target,
+            snapshot=batch.snapshot,
+            window_end=batch.window_end,
+            request=batch,
+        ),
         resources={"writer_lock": lock_resource(batch.target)},
         partition_key=str(batch.day),
         run_config={"loggers": {"console": {"config": {"log_level": "ERROR"}}}},

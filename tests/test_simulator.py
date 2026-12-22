@@ -123,3 +123,28 @@ def test_reject_invalid_windows(source: Path, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="header"):
         replay(source, dest, START, 3, 42, "clean")
     assert not dest.exists()
+
+
+def test_temporary_windows_rename_denial(
+    source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import time
+
+    dest = tmp_path / "retry"
+    waits: list[int] = []
+    rename = Path.rename
+
+    def delayed(path: Path, target: Path) -> Path:
+        if target == dest and not waits:
+
+            class DirectoryBusyError(PermissionError):
+                winerror = 5
+
+            raise DirectoryBusyError("directory busy")
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", delayed)
+    monkeypatch.setattr(time, "sleep", waits.append)
+    replay(source, dest, START, 3, 42, "clean")
+    assert waits == [1]
+    assert (dest / "data/landing" / A).is_dir()

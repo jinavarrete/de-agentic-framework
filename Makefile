@@ -13,18 +13,33 @@ catalog: ## Generate a standalone local lineage explorer
 warehouse: ## Build the local warehouse and run dbt tests
 	$(UV) run dbt build --project-dir dbt_project --profiles-dir dbt_project
 
-reconcile: ## Compare the full warehouse with original CSVs
+reconcile: ## Check a daily WORKSPACE, or the original snapshot when omitted
+ifneq ($(filter environment command line,$(origin WORKSPACE)),)
+	$(UV) run python -m orchestration reconcile --root "$(WORKSPACE)"
+else
 	$(UV) run python -m devtools.reconcile
+endif
 
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: inject-incident investigate
+.PHONY: inject-incident investigate recover recovery-demo
+recovery-demo: SCENARIO = duplicates
 SCENARIO ?= clean
 START ?= 2018-01-01
 DAYS ?= 3
 SEED ?= 42
 WORKSPACE ?= data/simulations/$(SCENARIO)
+
+ENGINE ?= cli
+
+recovery-demo: ## Run a full rehearsal with invented data or an explicit Olist SOURCE
+	$(UV) run python -m devtools.recovery_check --workspace "$(WORKSPACE)" --scenario "$(SCENARIO)" --start "$(START)" --engine "$(ENGINE)" $(if $(SOURCE),--source "$(SOURCE)")
+
+recover: ## Replay a full corrected partition with explicit START and CORRECTION
+	$(if $(filter environment command line,$(origin START)),,$(error Set START to the corrected purchase day))
+	$(if $(CORRECTION),,$(error Set CORRECTION to a complete source directory))
+	$(UV) run python -m orchestration recover --root "$(WORKSPACE)" --start "$(START)" --correction "$(CORRECTION)" --engine "$(ENGINE)"
 
 investigate: ## Show sanitized evidence and rules for the last blocked daily run
 	$(UV) run python -m orchestration investigate --root "$(WORKSPACE)"

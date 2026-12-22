@@ -1,7 +1,7 @@
 # v0.2 · Delivery plan
 
 [Scope](spec.md) · [Checks](acceptance.md). Approved in 857c1a6.
-The [simulator](../../simulator/README.md) and [daily controls](../../docs/orchestration.md) are available locally.
+The [simulator](../../simulator/README.md), [daily controls](../../docs/orchestration.md) and [recovery demo](../../docs/recovery.md) are available locally.
 
 ## 1. Establish the controls (2–3 days)
 
@@ -30,9 +30,9 @@ and Ubuntu under WSL. Hosted CI and maintainer review of the mechanism remain pe
 
 ## 3. Recover and prove parity (2–3 days)
 
-- [ ] T-40b (R-22) Quarantine, bounded retries, manual corrected replay, late records
+- [x] T-40b (R-22) Quarantine, bounded retries, manual corrected replay, late records
   and freshness reporting. T-40a and T-40b together deliver T-40.
-- [ ] T-40c (R-14, R-22) Package the offline demo, CLI/Dagster parity tests, opt-in
+- [x] T-40c (R-14, R-22) Package the offline demo, CLI/Dagster parity tests, opt-in
   snapshot rehearsal and sanitized evidence for v0.3. Keep development cases out of
   the held-out benchmark.
 
@@ -40,5 +40,4 @@ Verify with `make recover`, `make reconcile`, `make check`, AC-18 and AC-25.
 Roll back under the writer lock by restoring the previous verified generation, including
 the matching registry and loader state. Reconcile again before resuming writes.
 
-If one week is a hard limit, review phases 1–2 as an internal milestone. Keep the
-release open until phase 3 passes. Do not count an alert alone as recovery.
+2026-12-22 local evidence in [acceptance](acceptance.md) and the [aggregate report](recovery-evidence.json). Hosted CI and release review are separate steps.

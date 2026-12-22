@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import shutil
+import time
 from collections.abc import Iterator
 from datetime import date, timedelta
 from decimal import Decimal
@@ -176,4 +177,13 @@ def replay(
         (truth / "chaos_manifest.json").write_text(
             json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf8", newline="\n"
         )
-        staged.rename(workspace)
+        # On Windows a newly written file can still be held open briefly.
+        # Retry the directory rename only, never regenerate or replace a run.
+        for attempt in range(3):
+            try:
+                staged.rename(workspace)
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) != 5 or workspace.exists() or attempt == 2:
+                    raise
+                time.sleep(attempt + 1)

@@ -65,9 +65,9 @@ or unavailable order contributes zero. Conflicting prices leave the amount unkno
 The freshness field is `unavailable` before first publication, `warning` if the
 latest published date trails the requested end by at least one day, or `current`
 otherwise. Check `missing_batch` separately for gaps inside a historical window.
-Keep logs, candidate files,
-diagnoses and simulator truth out of benchmark inputs. Quarantine and automated
-retry handling are scheduled for phase 3.
+Keep logs, candidate files, diagnoses and simulator truth out of benchmark inputs.
+For quarantined files, bounded retries and corrected replay, see the
+[recovery walkthrough](recovery.md).
 
 ## Observe the graph
 
