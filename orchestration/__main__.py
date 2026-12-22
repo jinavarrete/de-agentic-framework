@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from ingestion.download import download
+from orchestration.diagnostics import investigate
 from orchestration.fixtures import write_day
 from orchestration.pipeline import Batch
 
@@ -23,7 +24,8 @@ def run(batch: Batch, engine: str) -> None:
 def main() -> None:
     """Resolve input and target paths before materialization."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["demo", "full", "daily"])
+    parser.add_argument("mode", choices=["demo", "full", "daily", "investigate"])
+    parser.add_argument("--root", type=Path, default=Path())
     parser.add_argument("--engine", choices=["cli", "dagster"], default="dagster")
     parser.add_argument("--start", type=date.fromisoformat)
     parser.add_argument("--end", type=date.fromisoformat)
@@ -31,13 +33,22 @@ def main() -> None:
     os.environ["DAGSTER_DISABLE_TELEMETRY"] = "1"
     os.environ["RUNTIME__DLTHUB_TELEMETRY"] = "false"
     os.environ["DBT_SEND_ANONYMOUS_USAGE_STATS"] = "false"
-    data = Path("data")
+    data = args.root / "data"
+    if args.mode == "investigate":
+        try:
+            investigate(data / "daily")
+        except FileNotFoundError:
+            parser.error("No failure recorded for this workspace")
+        return
     if args.mode == "daily":
         if args.start is None or (args.end and args.end < args.start):
             parser.error("daily requires --start and an optional inclusive --end >= start")
         day = args.start
         while day <= (args.end or args.start):
-            run(Batch(day, data / "landing" / str(day), data / "daily"), args.engine)
+            run(
+                Batch(day, data / "landing" / str(day), data / "daily", window_end=args.end),
+                args.engine,
+            )
             day += timedelta(days=1)
         return
     if args.start or args.end:

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import duckdb
 
+from orchestration.publication import current
+
 CATALOG = """
 select table_schema, table_name, table_type
 from information_schema.tables
@@ -18,13 +20,19 @@ def main() -> None:
     """List business relations by default or run a local read-only SQL query."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sql", nargs="?", default=CATALOG)
+    parser.add_argument("--root", type=Path, default=Path())
     parser.add_argument(
         "--workspace", choices=["snapshot", "demo", "full", "daily"], default="snapshot"
     )
     args = parser.parse_args()
-    root = Path("data")
+    root = args.root / "data"
     if args.workspace != "snapshot":
         root /= args.workspace
+    if args.workspace == "daily":
+        published = current(root)
+        if published is None:
+            parser.error("No verified daily publication available. Replay clean batches first.")
+        root = published
     path = root / "warehouse.duckdb"
     if not path.is_file():
         parser.error(f"No warehouse at {path}. Build the selected workspace first.")

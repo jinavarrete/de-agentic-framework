@@ -2,7 +2,7 @@
 
 Run from the checkout root after `make setup`. The daily job expects all nine nonempty
 CSV files in each `data/landing/YYYY-MM-DD/` directory with [these headers](../ingestion/sources.py).
-Keep historical directories available for independent reconciliation. Each day contributes
+Keep historical directories available for rebuilding a workspace. Each day contributes
 its own orders and child records. Shared reference rows may repeat unchanged. This is a
 batch replacement interface, not change data capture or historical event simulation.
 
@@ -29,13 +29,45 @@ uv run python -m devtools.query --workspace daily "select * from fct_daily_state
 The first command processes two dates inclusively through Dagster. The second replaces
 only the first input batch through the shared Python implementation. Raw ingestion is
 incremental. Bronze views reflect the replacement. Silver and Gold rebuild from all loaded
-partitions, and the checker rereads each registered CSV folder. A failed check stops the
-command before printing metrics. DuckDB tables may already have been written, so correct
-the input and rerun before using a failed workspace. Automatic quarantine belongs to v0.2.
+partitions, and the checker rereads immutable copies of the registered CSVs.
 
-The daily workspace is `data/daily`. Its `batches` directory records source paths per date.
-Keep landing data immutable except when correcting and replaying that same partition.
-The job takes a process lock for the complete cycle. A competing writer fails immediately.
+## Daily publication and investigation (v0.2 phase 2)
+
+The CLI and Dagster share one writer lock from candidate preparation to publication.
+The daily query command resolves `data/daily/CURRENT` once. It fails if no generation
+has passed verification. An existing read connection keeps its original view. Reconnect
+to see new results. The demo and snapshot commands continue to use standalone files.
+
+For a v0.1 daily directory, replay the original clean partitions in chronological order
+before switching readers. The old top-level DuckDB file stays untouched and will be
+stale. Do not query candidate paths directly. Do not remove or relocate generations
+because the input registry retains references to their files. See [ADR-009](adr/009-daily-publication.md).
+
+Run this example from the repository root with a fresh workspace. The daily command
+is **expected to exit nonzero** on day two. Run the next commands individually.
+
+```sh
+make inject-incident SCENARIO=duplicates WORKSPACE=data/example
+uv run python -m orchestration daily --root data/example --engine cli --start 2018-01-01 --end 2018-01-02
+make investigate WORKSPACE=data/example
+uv run python -m devtools.query --root data/example --workspace daily "select purchase_day, gmv from fct_daily_state_kpis"
+```
+
+Expect one repeated line, BRL 10 potential overstatement and zero published change.
+Only January 1 is visible, with BRL 100. Change the scenario and use a new workspace
+to try `drift` or `nulls`. For the default daily job, use `make investigate WORKSPACE=.`.
+
+Each blocked run writes `incidents/<attempt>/evidence.json` and a separate versioned
+`diagnosis.json` under the daily workspace. Only the first is investigator input.
+The command reads the last failure, even after a later successful run. A missing
+baseline or unquantifiable impact is reported as null. A duplicate on a canceled
+or unavailable order contributes zero. Conflicting prices leave the amount unknown.
+The freshness field is `unavailable` before first publication, `warning` if the
+latest published date trails the requested end by at least one day, or `current`
+otherwise. Check `missing_batch` separately for gaps inside a historical window.
+Keep logs, candidate files,
+diagnoses and simulator truth out of benchmark inputs. Quarantine and automated
+retry handling are scheduled for phase 3.
 
 ## Observe the graph
 

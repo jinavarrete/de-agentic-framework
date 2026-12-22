@@ -19,12 +19,15 @@ reconcile: ## Compare the full warehouse with original CSVs
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: inject-incident
+.PHONY: inject-incident investigate
 SCENARIO ?= clean
 START ?= 2018-01-01
 DAYS ?= 3
 SEED ?= 42
 WORKSPACE ?= data/simulations/$(SCENARIO)
+
+investigate: ## Show sanitized evidence and rules for the last blocked daily run
+	$(UV) run python -m orchestration investigate --root "$(WORKSPACE)"
 
 inject-incident: ## Generate an isolated daily replay (offline unless SOURCE is set)
 	$(UV) run python -m simulator --workspace "$(WORKSPACE)" --start "$(START)" --days "$(DAYS)" --seed "$(SEED)" --scenario "$(SCENARIO)" $(if $(SOURCE),--source "$(SOURCE)") $(if $(INCIDENT_DAY),--incident-day "$(INCIDENT_DAY)")

@@ -1,7 +1,7 @@
 # v0.2 · Acceptance contract
 
-[Scope](spec.md) · [Plan](plan.md). AC-3 verified locally. AC-4, AC-18 and AC-25
-and their subcases remain pending. Only the generation command is implemented.
+[Scope](spec.md) · [Plan](plan.md). AC-3, AC-4 and AC-4a verified locally on fixtures.
+AC-18 and AC-18a have partial evidence. Recovery and AC-25 are pending phase 3.
 
 ## AC-3 evidence · 2026-12-20
 
@@ -13,6 +13,51 @@ Two local Olist duplicate replays for 2018-01-01 through 2018-01-03, seed 42, ma
 across all 37 files. An independent multiset comparison against the original CSVs
 found 233 eligible lines on January 2 and 24 extra copies worth BRL 2,592.51 before
 deduplication. This measures simulated exposure, not a change in published GMV.
+
+## Phase 2 evidence · 2026-12-20
+
+- [Incident suite](../../tests/test_incidents.py). After publishing clean A, challenge
+  the same baseline with three independent B deliveries. Remove the evaluator tree
+  from the workspace before running. The header check rejects the missing price.
+  A separate seeded dlt probe rejects the renamed column. The Bronze test reports
+  eight null sellers. Raw detects one extra item worth BRL 10 before Silver runs.
+  All three leave ten Silver items and BRL 100 in published Gold. No clean alert.
+  An unmapped error yields an unknown diagnosis and no first publication.
+- [Reader tests](../../tests/test_publication.py). A Windows reader stayed on the
+  prior generation across promotion. A stale promotion was rejected. Simulating
+  interruption immediately before file replacement preserved the prior pointer.
+- [Engine parity](../../tests/test_orchestration.py). Dagster and CLI publish the
+  same business rows. Replacing an earlier day preserves both the other day and the
+  previous generation. The candidate matches a separate clean rebuild.
+- The first Olist cohort had no review titles. Inference omitted the column and the
+  Bronze projection failed before any publication. Added explicit nullable text hints
+  and [regression coverage](../../tests/test_ingestion.py) for empty then populated fields.
+- The corrected Olist run published January 1 (BRL 6,948.21). On January 2
+  `raw.unique_item` rejected 24 injected copies with BRL 2,592.51 potential
+  overstatement, matching the independent AC-3 reference. The daily query returned
+  only January 1, unchanged, one day behind. A separate Dagster drift run with no
+  baseline left the reader unavailable and identified the missing price column.
+
+## Phase 2 closeout · 2026-12-22
+
+Windows `make check` passed all 72 tests, formatting, lint and strict typing.
+The two publication tests also passed on Ubuntu under WSL in a Linux temporary
+directory using DuckDB 2.0.1 and pytest 9.2.0. Hosted CI remains pending.
+
+On a temporary copy of the verified January 1 baseline, replayed January 2 from
+Olist with seed 42 and the evaluator tree moved out of each workspace. Each
+independent CLI attempt preserved CURRENT and reported one day of lag.
+
+| Injected fault | Check | Observation | Seconds to block |
+|---|---|---|---:|
+| Renamed price column | Header preflight | Missing price | 0.4 |
+| Missing seller IDs | Bronze dbt test | 187 rows | 134.8 |
+| Duplicate items | Raw key reconciliation | 24 extra lines, BRL 2,592.51 exposure | 109.6 |
+
+Times cover one local attempt per fault from candidate preparation to rejection,
+excluding simulation, with other tests running. They do not measure recovery time.
+Separate fixtures confirm zero exposure on canceled or unavailable orders and
+unknown exposure when repeated prices conflict.
 
 ## Reproduction protocol
 

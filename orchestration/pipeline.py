@@ -4,6 +4,8 @@ import csv
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -14,6 +16,8 @@ from filelock import FileLock
 from devtools.reconcile import verify
 from ingestion.loader import load_batch
 from ingestion.sources import FILES, HEADERS
+from orchestration.diagnostics import BlockedError, check_items, failed_test, record
+from orchestration.publication import current, prepare, promote
 
 PROJECT = Path("dbt_project").resolve()
 
@@ -57,6 +61,7 @@ class Batch:
     source: Path
     target: Path
     snapshot: bool = False
+    window_end: date | None = None
 
     @property
     def key(self) -> str:
@@ -76,7 +81,11 @@ class Batch:
         for name, path in paths.items():
             with path.open(encoding="utf-8-sig", newline="") as stream:
                 reader = csv.reader(stream)
-                if next(reader, []) != HEADERS[name] or not next(reader, []):
+                header = next(reader, [])
+                if header != HEADERS[name]:
+                    missing = sorted(set(HEADERS[name]) - set(header))
+                    raise BlockedError("header", name, missing=missing)
+                if not next(reader, []):
                     raise ValueError(f"Missing or invalid records in {path.name}")
         load_batch(self.target, self.key, paths)
         if not self.snapshot:
@@ -84,8 +93,8 @@ class Batch:
             directory.mkdir(exist_ok=True)
             (directory / f"{self.key}.path").write_text(str(self.source.resolve()), encoding="utf8")
 
-    def check(self) -> None:
-        """Print only reconciled metrics."""
+    def metrics(self) -> list[str]:
+        """Return verified metrics for display after publication."""
         verify(self.target, self.inputs())
         with duckdb.connect(str(self.target / "warehouse.duckdb"), read_only=True) as db:
             sql = (PROJECT / "analyses/metrics.sql").read_text(encoding="utf8")
@@ -95,12 +104,83 @@ class Batch:
             values = result.fetchone()
             if values is None:
                 raise ValueError("Missing KPI totals")
-            for column, value in zip(result.description, values, strict=True):
-                print(column[0], "undefined" if value is None else f"{value:.2f}")
+            return [
+                column[0] + " " + ("undefined" if value is None else f"{value:.2f}")
+                for column, value in zip(result.description, values, strict=True)
+            ]
+
+    def check(self) -> None:
+        """Display reconciled totals for an isolated workspace."""
+        print(*self.metrics(), sep="\n")
 
     def run(self) -> None:
         """Process the same batch without an orchestrator."""
-        with writer(self.target):
-            self.ingest()
-            dbt("build", self.target)
-            self.check()
+        with execution(self.target) as job:
+            job.load(self)
+            job.finish()
+
+
+class Execution:
+    """Share one candidate between the raw and warehouse steps under one lock."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.base: Path | None = None
+        self.batch: Batch | None = None
+        self.request: Batch | None = None
+        self.published = False
+
+    def load(self, request: Batch) -> None:
+        """Freeze the daily delivery before writing private Raw tables."""
+        self.request = request
+        with self._observe():
+            self._load(request)
+
+    @contextmanager
+    def _observe(self) -> Iterator[None]:
+        try:
+            yield
+        except Exception as exc:
+            if self.request and not self.request.snapshot and not self.published:
+                record(self.root, self.base, self.request.day, exc, self.request.window_end)
+            raise
+
+    def _load(self, request: Batch) -> None:
+        if request.snapshot:
+            self.batch = request
+        else:
+            self.base = current(self.root)
+            candidate = prepare(self.root, self.base, request.source)
+            self.batch = Batch(request.day, candidate / "input", candidate)
+        self.batch.ingest()
+        if not request.snapshot:
+            check_items(self.batch.target, self.batch.key)
+
+    def finish(self) -> None:
+        """Require a successful build and full reconciliation before promotion."""
+        with self._observe():
+            self._finish()
+
+    def _finish(self) -> None:
+        if self.batch is None:
+            raise RuntimeError("Daily publication requires a complete run")
+        batch = self.batch
+        try:
+            dbt("build", batch.target)
+        except subprocess.CalledProcessError as exc:
+            failure = failed_test(batch.target)
+            if failure:
+                raise failure from exc
+            raise
+        values = batch.metrics()
+        if not batch.snapshot:
+            promote(self.root, self.base, batch.target)
+            self.published = True
+        print(*values, sep="\n")
+
+
+@contextmanager
+def execution(root: Path) -> Iterator[Execution]:
+    """Own the lock for a complete CLI or in-process Dagster execution."""
+    with writer(root):
+        yield Execution(root)
