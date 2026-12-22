@@ -1,0 +1,13 @@
+{
+  "status": "approved",
+  "approved_by": "maintainer",
+  "approved_on": "2026-12-22",
+  "cases": 40,
+  "rounds": 3,
+  "seed": 42,
+  "commitments": {
+    "registry_sha256": "530d7186bc9bc3dcadb87cc4aae0eff0c70d692f43319a933680ad32121ac354",
+    "schedule_sha256": "c97f97d3dfd60a25f77a20bc86231296ec06a53c338954033af6c9fdde506f03",
+    "review_sha256": "2bd1a4cb8787dc1f28e4e00b9ca2f556d30fe45c0de439ac7255ea2883009dd0"
+  }
+}

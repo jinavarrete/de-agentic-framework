@@ -2,13 +2,15 @@
 
 [Scope](spec.md) · [Protocol](protocol.md) · [Acceptance](acceptance.md)
 
-All commands below are proposed interfaces. Phase 1 implementation is approved. Live calls remain disabled. Keep default CI credential-free. Use a separate release for any scope change requiring new agent privileges.
+All commands below are proposed interfaces. Phases 1 and 2 are approved. Live calls remain disabled. Keep default CI credential-free. Use a separate release for any scope change requiring new agent privileges.
 
 ## Phase 1 — Establish the benchmark before building the agent
 
-- [ ] T-35a (R-17) Define the packet and output schemas, independent rubric, opaque split registry, eligibility checks, detector capture and seeded scheduler. Build public synthetic development examples. The maintainer reserves private test cohorts and variants.
-- [ ] T-35b (R-17) Adapt the frozen v0.2 rules, regression-test the mapping and implement the paired scorer with hand-scored predictions. Validate missingness, ties and resampling.
-- [ ] T-33 (R-15) Implement separate observed KPI tools and evaluator-only CSV oracle. Document which quantities are identifiable from available evidence.
+- [x] T-35a (R-17) Define the packet and output schemas, independent rubric, opaque split registry, eligibility checks, detector capture and seeded scheduler. Build public synthetic development examples. The maintainer reserves private test cohorts and variants.
+- [x] T-35b (R-17) Adapt the frozen v0.2 rules, regression-test the mapping and implement the paired scorer with hand-scored predictions. Validate missingness, ties and resampling.
+- [x] T-33 (R-15) Implement separate observed KPI tools and evaluator-only CSV oracle. Document which quantities are identifiable from available evidence.
+
+Local verification (2026-12-22). [Offline primitives](../../evals/README.md), [tests](../../tests/evals/) and [candidate receipt](reservation-evidence.json) are available. The T-35a implementation and automated checks are complete. The maintainer approved all 40 cases on 2026-12-22. The [benchmark lock](benchmark-lock.json) was verified against the original review and private registry. No prompt development or live calls yet.
 
 Verify with `uv run pytest tests/evals -k "split or rules or score or impact"` and AC-13a, AC-13b and AC-14. Human review checks ambiguity and compound solvability on development packets. No held-out outcomes may inform implementation.
 
@@ -19,6 +21,7 @@ Rollback by reverting benchmark changes and retaining v0.2 diagnosis. Retire any
 - [ ] T-30 (R-15) Build the typed client, scripted fake and opt-in Anthropic adapter. Recheck provider documentation, runtime dependency decisions and prices before activation.
 - [ ] T-31 (R-16) Implement local spans, strict redaction, reservations, hard limits and explicit terminal states. Test outages and restarts before enabling a network call.
 - [ ] T-32 (R-15) Add a single constrained investigator and development-only prompt. Validate all tool arguments, citations and final outputs. Isolate the scorer from the investigator process.
+
 
 Verify with `uv run pytest tests/evals -k "client or investigator or safety or budget or trace"` and AC-15 through AC-17. Use fakes, a denied network and synthetic malicious inputs.
 

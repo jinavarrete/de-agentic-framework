@@ -1,6 +1,6 @@
 ---
 id: 2026-12-22_v0.3-investigator
-status: APPROVED
+status: IN_PROGRESS
 owner: human
 approved_by: maintainer (explicit approval, 2026-12-22)
 autonomy: human-approval

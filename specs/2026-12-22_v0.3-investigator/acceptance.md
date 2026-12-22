@@ -2,7 +2,7 @@
 
 [Specification](spec.md) · [Protocol](protocol.md) · [Plan](plan.md)
 
-Proposed checks only. No results yet. The maintainer approved design limits on 2026-12-22. The checks establish experiment integrity independently of which method wins.
+Synthetic checks have started. No live results yet. The maintainer approved design limits on 2026-12-22. The checks establish experiment integrity independently of which method wins.
 
 | ID | Check | Expected | Independent origin |
 |---|---|---|---|
@@ -26,3 +26,31 @@ Proposed checks only. No results yet. The maintainer approved design limits on 2
 ## Release evidence
 
 Record commit, manifest digest, anonymized case IDs and seeds, versions, attempt statuses, paired scores, timing, accounting reconciliation, decisions and limitations. Inspect public exports for dataset redistribution and private fields. Keep raw evidence, ground truth and live traces local. No release gate requires an agent win.
+
+
+## Local development evidence (2026-12-22)
+
+After approval in 8b05538, 11 offline tests passed on invented cases. AC-13a covers schedule balance, overlap rejection and masking on synthetic records only. AC-13b covers the original three mappings, partial diagnoses, swapped evidence, blocked advice, clean controls and abstention. AC-14 covers CSV duplication, missing seller and missing price, manual ratios and partial coverage. The miniature paired gain is 16.6667 pp by construction. It is a scorer check only.
+
+The targeted run including incident, metric and repository hygiene regressions passed 27 tests. Ruff and strict mypy passed. This initial pass preceded the real reservation below.
+
+## Reservation audit (2026-12-22)
+
+The [candidate receipt](reservation-evidence.json) binds the local private registry and source snapshot. All nine input digests match v0.2. No agent or baseline predictions on reserved cases. The three item fault families are controlled interventions on real orders, not reported incidents at Olist.
+
+- AC-13a. Reserved 40 distinct 2017 purchase days, 7,430 orders and 758 day/state groups. No orders overlap the January 1-3, 2018 development window. Checked clean rows against original CSVs, constant reference hashes, distinct order sets, case fingerprints and packet hashes. Schedule validation produced 120 planned pairs. Automated eligibility passed. Human review is pending.
+- Before scoring, a null-pattern collision prompted a generic partial-order versus whole-order probe. This used candidate structure during eligibility review. No investigative outputs informed the change. All nine variants now have distinct structural signatures outside the familiar signatures. Claims are limited to held-out diagnosis outcomes, not a fully blind design process.
+- Detector only. Each isolated candidate ran the v0.2 ingestion, item check and, if still eligible, dbt build and reconciliation. Recorded only the first blocking check before masking. Against mutation presence, TP 32, TN 8, FP 0, FN 0. This result applies to this engineered suite. It does not measure either investigator or establish detection of every component.
+- AC-14. On the separate January 2, 2018 development cohorts, candidate estimates agreed with the CSV oracle across 320 comparisons including undefined targets (four deliveries x 20 states x four metrics, tolerance 0.01). Repeated line exposure was BRL 2,592.51. A missing price left GMV undefined. No held-out estimate scoring.
+- Local checks. Full suite passed 93 tests with one dependency deprecation warning. The updated evaluation suite passed 17 tests separately. Local review HTML contains 40 opaque entries. Private files remain outside Git.
+
+The final seal requires maintainer review of the blind packets and variant definitions. The candidate receipt does not grant permission to spend or substitute for the full campaign freeze.
+
+## Benchmark lock (2026-12-22)
+
+The maintainer explicitly approved all 40 cases. The [lock](benchmark-lock.json)
+supersedes the pending status in the original candidate receipt. Recomputed
+the Olist source hashes, candidate registry and blind page before sealing, then
+reloaded 40 reviewed cases with `evals.freeze.verify_frozen`. The schedule commits
+to 120 pairs with seed 42. No arm was scored. The full campaign manifest, prompt,
+model, rate card and spending approval remain separate phase 3 gates.

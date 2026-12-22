@@ -34,7 +34,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 # Top-level packages mirror the architecture so the repo reads like the diagram.
 # New ones are added in the release that introduces them (agents/, evals/, ...).
-packages = ["simulator", "ingestion", "devtools", "orchestration"]
+packages = ["simulator", "ingestion", "devtools", "orchestration", "evals"]
 
 # --- Lint & format -------------------------------------------------------------
 [tool.ruff]
@@ -68,7 +68,7 @@ convention = "google"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["simulator", "ingestion", "devtools", "orchestration", "tests"]
+files = ["simulator", "ingestion", "devtools", "orchestration", "evals", "tests"]
 
 # --- Tests ---------------------------------------------------------------------
 [tool.pytest.ini_options]
