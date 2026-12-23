@@ -2,7 +2,7 @@
 
 [Specification](spec.md) · [Protocol](protocol.md) · [Plan](plan.md)
 
-Synthetic checks have started. No live results yet. The maintainer approved design limits on 2026-12-22. The checks establish experiment integrity independently of which method wins.
+[Live results](results.md) are available for review. The maintainer approved design limits on 2026-12-22. The checks establish experiment integrity independently of which method wins.
 
 | ID | Check | Expected | Independent origin |
 |---|---|---|---|
@@ -80,3 +80,28 @@ production prices or live performance claims were used. The process boundary
 limits the exposed interface and imports. It is not an OS sandbox for arbitrary
 third-party code. A live deployment still requires a reviewed provider configuration,
 an authorized budget and a separately frozen campaign manifest.
+
+## Phase 3 live benchmark (2026-12-23)
+
+- AC-13. The [lock](campaign-lock.json) binds the reviewed holdout, scoring
+  code, prompt, rate card and schedule. The authorized ceiling of USD 2.50
+  tightened the original USD 12 limit. The input allowance rose from the
+  five-example pilot's 8,000 to 32,000 tokens before freezing, allowing larger
+  state-level tool results. No scoring threshold changed. Recorded 120 paired
+  observations, 240 method attempts, 151 model calls and zero outstanding
+  reservations. The [independent checker](../../devtools/check_campaign.py)
+  reproduced the primary estimate, interval, timing, cost and stratum counts.
+- AC-14. [Aggregate metrics](campaign-results.json) separate selection coverage,
+  missing estimates and undefined targets. All supplied numbers were within
+  the agreed tolerance. Rules had greater coverage on answerable faults.
+- AC-15 through AC-17. No unsafe or denied decisions, one invalid model
+  response and no retransmissions. Local span and ledger review found no
+  missing charges. Provider invoices and host operating costs are excluded.
+- AC-13c. The retained runbook meets the decision rule. The local reviewer
+  copy in `data/v03-campaign/live/review.html` hides names, timing and frequency.
+  The aggregate comparison is already known. Independent review and release
+  approval remain open. No public release or post has been made.
+
+Local regression verification after collection passed all 122 tests, Ruff
+and strict mypy. The only warning was a sqlglotrs deprecation. All 28 file
+hashes in the campaign lock still matched the dispatch receipt.

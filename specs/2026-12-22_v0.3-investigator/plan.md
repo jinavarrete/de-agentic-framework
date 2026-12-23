@@ -2,7 +2,7 @@
 
 [Scope](spec.md) · [Protocol](protocol.md) · [Acceptance](acceptance.md)
 
-All commands below are proposed interfaces. Phases 1 and 2 are approved. Live calls remain disabled. Keep default CI credential-free. Use a separate release for any scope change requiring new agent privileges.
+All three phases were approved. The one authorized live benchmark is complete. Keep default CI credential-free. Use a separate release for any scope change requiring new agent privileges.
 
 ## Phase 1 — Establish the benchmark before building the agent
 
@@ -34,14 +34,16 @@ Rollback by disabling the live adapter, reverting client changes and reconciling
 
 ## Phase 3 — Lock, compare and report
 
-Started with the [development pilot](../../agents/PILOT.md). The five synthetic
-packets passed a scripted rehearsal. Two authorized live pilots used the same five synthetic cases in seven and six calls respectively. See the [second pilot](../../agents/PILOT.md#second-live-pilot--2026-12-23) for impact coverage limitations.
-No held-out evaluations have been made. T-35c still requires the full paired rehearsal and manifest.
+The two [development pilots](../../agents/PILOT.md) were followed by a
+separate, authorized USD 2.50 campaign. On 2026-12-23 the complete offline
+rehearsal passed and the [manifest](campaign-lock.json) was locked before
+live dispatch. The [results](results.md) and [aggregate export](campaign-results.json)
+are ready for maintainer review. No further live run is authorized.
 
-- [ ] T-35c (R-17) Run the complete synthetic rehearsal offline, independently recompute results and confirm unchanged pipeline behavior. Freeze the protocol and both methods. The maintainer checks private eligibility without viewing system results and signs the manifest.
-- [ ] T-35d (R-16, R-17) After separate live approval, run the sealed schedule once. Preserve failed attempts and budget state. Compare score exports against an independent calculation.
+- [x] T-35c (R-17) Run the complete synthetic rehearsal offline, independently recompute results and confirm unchanged pipeline behavior. Freeze the protocol and both methods. The maintainer checks private eligibility without viewing system results and signs the manifest.
+- [x] T-35d (R-16, R-17) After separate live approval, run the sealed schedule once. Preserve failed attempts and budget state. Compare score exports against an independent calculation.
 - [ ] T-35e (R-17) Publish a reviewed report with coverage, uncertainty, errors, representative wins and losses where present, limitations and the decision. Keep the planned second LinkedIn post separate from the release.
 
-Verify with `make check` and `make eval RUNS=3` using the fake by default. Only the operator may invoke `make eval MODE=live RUNS=3` with the approved manifest and credentials. Check AC-13 through AC-17 against the complete ledger. A live report is required for a live comparison claim.
+Verify with `make check` and `make eval RUNS=3` using the fake by default. The original live invocation used `make eval MODE=live RUNS=3` semantics. The existing campaign directory prevents a second dispatch. Check AC-13 through AC-17 against the complete ledger. A live report is required for a live comparison claim.
 
 Rollback by stopping dispatch and keeping the v0.2 runbook. Mark compromised or incomplete campaigns invalid, preserve their costs and require fresh review before a replacement campaign.
