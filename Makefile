@@ -84,3 +84,9 @@ check: lint typecheck test ## Everything CI runs on Python code
 
 clean: ## Remove caches and build artifacts
 	rm -rf .mypy_cache .pytest_cache .ruff_cache build dist
+
+.PHONY: eval
+RUNS ?= 3
+MODE ?= offline
+eval: ## Paired investigation rehearsal, offline by default
+	$(UV) run python -m evals.campaign --mode $(MODE) --runs $(RUNS)

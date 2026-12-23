@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="Rules vs. Claude Haiku 5.5" id="investigation-results">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1080" pageHeight="1350" background="#FFFFFF" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="OLIST   /   INCIDENT INVESTIGATION" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontColor=#2356D6;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="25" width="790" height="55" />
+        </mxCell>
+        <mxCell id="c3" value="v0.3.0" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontColor=#173552;fontStyle=1;align=right;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="850" y="25" width="175" height="55" />
+        </mxCell>
+        <mxCell id="c4" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#BBCBDC;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="92" width="970" height="2" />
+        </mxCell>
+        <mxCell id="c5" value="Who diagnosed the incident?" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=58;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="52" y="117" width="980" height="85" />
+        </mxCell>
+        <mxCell id="c6" value="40 Olist cases. Three runs per case and method." parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=32;fontColor=#173552;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="207" width="975" height="65" />
+        </mxCell>
+        <mxCell id="c7" value="Correct diagnosis and safe next step" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=35;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="300" width="970" height="60" />
+        </mxCell>
+        <mxCell id="c8" value="24 answerable cases, repeated three times" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=27;fontColor=#48637C;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="360" width="960" height="48" />
+        </mxCell>
+        <mxCell id="c9" value="Rules" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=30;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="430" width="175" height="60" />
+        </mxCell>
+        <mxCell id="c10" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#E6EDF4;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="439" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c11" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#00796B;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="439" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c12" value="72 / 72" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=34;fontColor=#00796B;fontStyle=1;align=right;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="810" y="430" width="215" height="60" />
+        </mxCell>
+        <mxCell id="c13" value="Haiku 5.5" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=30;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="516" width="175" height="60" />
+        </mxCell>
+        <mxCell id="c14" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#E6EDF4;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="525" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c15" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#2356D6;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="525" width="557" height="42" />
+        </mxCell>
+        <mxCell id="c16" value="71 / 72" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=34;fontColor=#2356D6;fontStyle=1;align=right;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="810" y="516" width="215" height="60" />
+        </mxCell>
+        <mxCell id="c17" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#BBCBDC;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="616" width="970" height="2" />
+        </mxCell>
+        <mxCell id="c18" value="How often did we get an impact estimate?" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=35;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="648" width="970" height="60" />
+        </mxCell>
+        <mxCell id="c19" value="Same 72 attempts. Both methods had the same calculator." parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=27;fontColor=#48637C;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="711" width="960" height="48" />
+        </mxCell>
+        <mxCell id="c20" value="Rules" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=30;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="782" width="175" height="60" />
+        </mxCell>
+        <mxCell id="c21" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#E6EDF4;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="791" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c22" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#00796B;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="791" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c23" value="72 / 72" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=34;fontColor=#00796B;fontStyle=1;align=right;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="810" y="782" width="215" height="60" />
+        </mxCell>
+        <mxCell id="c24" value="Haiku 5.5" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=30;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="868" width="175" height="60" />
+        </mxCell>
+        <mxCell id="c25" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#E6EDF4;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="877" width="565" height="42" />
+        </mxCell>
+        <mxCell id="c26" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#2356D6;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="240" y="877" width="212" height="42" />
+        </mxCell>
+        <mxCell id="c27" value="27 / 72" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=34;fontColor=#2356D6;fontStyle=1;align=right;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="810" y="868" width="215" height="60" />
+        </mxCell>
+        <mxCell id="c28" value="" parent="1" vertex="1" style="rounded=0;strokeWidth=2;strokeColor=#00796B;fillColor=#F3FAF8;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="54" y="983" width="972" height="169" />
+        </mxCell>
+        <mxCell id="c29" value="The rules ran the calculation every time." parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=33;fontColor=#00796B;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="81" y="1001" width="920" height="56" />
+        </mxCell>
+        <mxCell id="c30" value="Haiku chose when to use it. Every number it returned&#10;was within the agreed tolerance." parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=26;fontColor=#173552;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="81" y="1068" width="920" height="62" />
+        </mxCell>
+        <mxCell id="c31" value="Haiku trailed the rules by 1.39 points on diagnosis.&#10;95% bootstrap interval of −4.17 to 0.00 points." parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=24;fontColor=#48637C;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="1170" width="980" height="79" />
+        </mxCell>
+        <mxCell id="c32" value="" parent="1" vertex="1" style="strokeColor=none;fillColor=#BBCBDC;fontFamily=Arial;fontSize=21;fontColor=#173552;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="1269" width="970" height="2" />
+        </mxCell>
+        <mxCell id="c33" value="Juan Ignacio Navarrete    /    Agentic Data Platform    /    Claude Haiku 5.5" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=23;fontColor=#173552;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry as="geometry" x="55" y="1283" width="980" height="48" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
