@@ -66,8 +66,12 @@ class AnthropicAdapter:
             response = await sdk.messages.create(
                 model=rates.model,
                 max_tokens=rates.output_limit,
+                service_tier="standard_only",
                 messages=[{"role": "user", "content": prompt}],
-                output_config={"format": {"type": "json_schema", "schema": schema}},
+                output_config={
+                    "effort": "low",
+                    "format": {"type": "json_schema", "schema": schema},
+                },
             )
         u = response.usage
         if (
@@ -80,8 +84,8 @@ class AnthropicAdapter:
         ):
             raise StopError("usage_unknown")
         text = ""
-        if response.stop_reason == "end_turn" and len(response.content) == 1:
-            block = response.content[0]
-            if block.type == "text":
-                text = block.text
+        # Adaptive thinking can precede the only structured text block.
+        blocks = [b for b in response.content if b.type not in ("thinking", "redacted_thinking")]
+        if response.stop_reason == "end_turn" and len(blocks) == 1 and blocks[0].type == "text":
+            text = blocks[0].text
         return Reply(text, u.input_tokens, u.output_tokens)

@@ -38,7 +38,10 @@ class Rates:
 class Ledger:
     """Serialize reservations. An unresolved request blocks the next dispatch."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, ceiling: int = CAMPAIGN) -> None:
+        if type(ceiling) is not int or not 0 < ceiling <= CAMPAIGN:
+            raise ValueError("Invalid campaign limit")
+        self.ceiling = ceiling
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         with closing(sqlite3.connect(path)) as db:
@@ -60,7 +63,7 @@ class Ledger:
             ).fetchone()
             if unresolved:
                 raise StopError("unresolved")
-            if used + amount > ATTEMPT or total + amount > CAMPAIGN:
+            if used + amount > ATTEMPT or total + amount > self.ceiling:
                 raise StopError("budget")
             row = db.execute("INSERT INTO usage(run,reserved) VALUES(?,?)", (run, amount))
             if row.lastrowid is None:

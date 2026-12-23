@@ -207,7 +207,7 @@ def test_client_offline_sdk(tmp_path: Path) -> None:
         fake: Any = MagicMock()
         fake.model = RATES.model
         fake.stop_reason = "end_turn"
-        fake.content = [MagicMock(type="text", text=response().text)]
+        fake.content = [MagicMock(type="thinking"), MagicMock(type="text", text=response().text)]
         fake.usage = MagicMock(
             input_tokens=5,
             output_tokens=2,
@@ -224,6 +224,9 @@ def test_client_offline_sdk(tmp_path: Path) -> None:
         )
         assert sdk.call_args.kwargs["max_retries"] == 0
         assert send.await_count == 1
+        assert send.await_args is not None
+        assert send.await_args.kwargs["output_config"]["effort"] == "low"
+        assert send.await_args.kwargs["service_tier"] == "standard_only"
         assert result.status == "ok"
         assert result.billed_nanos == 900
 
@@ -265,3 +268,46 @@ def test_safety_separate_worker(tmp_path: Path) -> None:
     assert payload["impact"][0]["unit"] == "BRL"
     assert payload["impact"][0]["value"] is None
     assert len(list((tmp_path / "data/traces").glob("*.jsonl"))) == 1
+
+
+@pytest.mark.parametrize(
+    ("reply", "code"),
+    [
+        (
+            response(
+                "abstain", actions=["request_failed_check"], kpis=["gmv", "average_order_value"]
+            ),
+            "abstain_kpis",
+        ),
+        (response("clean", actions=["check_resends"]), "clean_actions"),
+        (
+            response(
+                "lookup",
+                tools=[{"name": "impact"}],
+                claims=[{"cause": "schema_drift", "evidence": "header"}],
+            ),
+            "lookup_fields",
+        ),
+        (response("diagnose", actions=["confirm_header"]), "diagnose_missing_claim"),
+        (response("clean", **{"CANARY": "private"}), "response_extra_forbidden"),
+    ],
+)
+def test_rejection_has_safe_field_code(tmp_path: Path, reply: Reply, code: str) -> None:
+    result = run(tmp_path, reply)
+    assert result.rejection == code
+    trace = read_trace(tmp_path, result)
+    assert code in trace
+    assert "CANARY" not in trace
+    assert "private" not in trace
+    assert result.decision.disposition == "failed"
+
+
+def test_kpi_context_and_lineage() -> None:
+    from agents.investigator import PROMPT
+    from agents.tools import Lookup, lookup
+
+    assert "distinct eligible orders" in PROMPT
+    lineage = lookup(Lookup(name="lineage"), VIEW)
+    assert isinstance(lineage, dict)
+    assert lineage["order_items.seller_id"] == []
+    assert lineage["order_items.price"] == ["gmv", "average_order_value"]

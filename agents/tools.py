@@ -19,6 +19,23 @@ ACTIONS = {
 }
 
 
+class RejectionError(StopError):
+    """Expose only host-defined validation codes, never raw input or exception text."""
+
+    def __init__(self, code: str, status: str = "invalid"):
+        super().__init__(status)
+        self.code = code
+
+
+KPI_CONTEXT = """KPI semantics before blocking, by purchase day and state:
+GMV sums eligible item prices. Average order value is GMV / distinct eligible orders.
+Repeated eligible item prices add to GMV without adding orders. A missing price
+makes both price metrics unavailable, which counts as affected even with no estimate.
+Seller ID is a quality constraint, not an input to eligibility, joins or amounts.
+Late rate uses actual vs due dates for delivered orders. Review score uses scored reviews.
+Item-only changes preserve these last two measures. A contract breach can affect zero KPIs."""
+
+
 class Strict(BaseModel):
     """Disallow unregistered fields, coerced values and untyped instructions."""
 
@@ -50,22 +67,27 @@ class Turn(Strict):
     def decision(self, packet: Packet) -> Decision:
         """Require visible citations without deciding whether the diagnosis is correct."""
         if self.disposition == "lookup" or self.tools:
-            raise StopError("invalid")
-        if len(set(self.actions)) != len(self.actions) or len(set(self.kpis)) != len(self.kpis):
-            raise StopError("invalid")
+            raise RejectionError("final_tools")
+        if len(set(self.actions)) != len(self.actions):
+            raise RejectionError("duplicate_action")
+        if len(set(self.kpis)) != len(self.kpis):
+            raise RejectionError("duplicate_kpi")
         if self.disposition == "diagnose":
-            if not self.actions or not self.claims or "request_failed_check" in self.actions:
-                raise StopError("invalid")
+            if not self.claims:
+                raise RejectionError("diagnose_missing_claim")
+            if not self.actions or "request_failed_check" in self.actions:
+                raise RejectionError("diagnose_actions")
             if any(c.evidence not in packet.checks for c in self.claims):
-                raise StopError("unsupported")
+                raise RejectionError("citation_not_visible", "unsupported")
             if len({c.cause for c in self.claims}) != len(self.claims):
-                raise StopError("invalid")
-        elif (
-            self.claims
-            or self.kpis
-            or self.actions != (["request_failed_check"] if self.disposition == "abstain" else [])
-        ):
-            raise StopError("invalid")
+                raise RejectionError("duplicate_cause")
+        else:
+            if self.claims:
+                raise RejectionError(f"{self.disposition}_claims")
+            if self.kpis:
+                raise RejectionError(f"{self.disposition}_kpis")
+            if self.actions != (["request_failed_check"] if self.disposition == "abstain" else []):
+                raise RejectionError(f"{self.disposition}_actions")
         return Decision(
             self.disposition,
             tuple(sorted((c.cause, c.evidence) for c in self.claims)),
@@ -85,7 +107,8 @@ def lookup(tool: Lookup, packet: Packet) -> object:
     """Deterministic, isolated projection. No tool receives a workspace."""
     if tool.name == "lineage":
         return {
-            "order_items": ["gmv", "average_order_value"],
+            "order_items.price": ["gmv", "average_order_value"],
+            "order_items.seller_id": [],
             "orders": ["late_delivery_rate"],
             "order_reviews": ["review_score"],
         }

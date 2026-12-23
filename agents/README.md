@@ -51,6 +51,8 @@ charges to `data/offline/usage.sqlite`. It never writes warehouse rows.
 
 ## Before activating a provider
 
+See the separate [development pilot](PILOT.md) for model selection, credentials and the opt-in launcher.
+
 The first adapter uses the [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python)
 and [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 Only tests with a mocked SDK have run. The current worker has no live mode.

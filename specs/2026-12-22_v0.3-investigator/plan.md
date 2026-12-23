@@ -34,6 +34,10 @@ Rollback by disabling the live adapter, reverting client changes and reconciling
 
 ## Phase 3 — Lock, compare and report
 
+Started with the [development pilot](../../agents/PILOT.md). The five synthetic
+packets passed a scripted rehearsal. Two authorized live pilots used the same five synthetic cases in seven and six calls respectively. See the [second pilot](../../agents/PILOT.md#second-live-pilot--2026-12-23) for impact coverage limitations.
+No held-out evaluations have been made. T-35c still requires the full paired rehearsal and manifest.
+
 - [ ] T-35c (R-17) Run the complete synthetic rehearsal offline, independently recompute results and confirm unchanged pipeline behavior. Freeze the protocol and both methods. The maintainer checks private eligibility without viewing system results and signs the manifest.
 - [ ] T-35d (R-16, R-17) After separate live approval, run the sealed schedule once. Preserve failed attempts and budget state. Compare score exports against an independent calculation.
 - [ ] T-35e (R-17) Publish a reviewed report with coverage, uncertainty, errors, representative wins and losses where present, limitations and the decision. Keep the planned second LinkedIn post separate from the release.
