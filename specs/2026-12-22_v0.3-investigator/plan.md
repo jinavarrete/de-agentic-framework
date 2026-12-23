@@ -42,7 +42,7 @@ are ready for maintainer review. No further live run is authorized.
 
 - [x] T-35c (R-17) Run the complete synthetic rehearsal offline, independently recompute results and confirm unchanged pipeline behavior. Freeze the protocol and both methods. The maintainer checks private eligibility without viewing system results and signs the manifest.
 - [x] T-35d (R-16, R-17) After separate live approval, run the sealed schedule once. Preserve failed attempts and budget state. Compare score exports against an independent calculation.
-- [ ] T-35e (R-17) Publish a reviewed report with coverage, uncertainty, errors, representative wins and losses where present, limitations and the decision. Keep the planned second LinkedIn post separate from the release.
+- [x] T-35e (R-17) Publish a reviewed report with coverage, uncertainty, errors, representative wins and losses where present, limitations and the decision. Keep the planned second LinkedIn post separate from the release.
 
 Verify with `make check` and `make eval RUNS=3` using the fake by default. The original live invocation used `make eval MODE=live RUNS=3` semantics. The existing campaign directory prevents a second dispatch. Check AC-13 through AC-17 against the complete ledger. A live report is required for a live comparison claim.
 

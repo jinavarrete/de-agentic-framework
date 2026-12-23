@@ -2,12 +2,41 @@
 
 **Can an AI assistant explain a data incident better than a rules-based runbook?**
 
-This project starts with a simpler question. If a daily batch repeats order items, how much
-would gross merchandise value (GMV) change, and can we recover the correct number before
-anyone uses it? The pipeline now reproduces three failures and checks each repair. The next
-experiment compares rules with a read-only agent on new cases.
+On 24 answerable Olist incidents tested three times each, the Python runbook
+gave an evidenced diagnosis and a safe next step **72/72** times. Claude Haiku 5.5
+did so **71/72** times. All three fault families were covered by the rules.
+The paired difference was −1.39 percentage points (95% bootstrap interval −4.17 to 0.00).
 
-[Browse versions and run them side by side](VERSIONS.md) | [Release history](https://github.com/jinavarrete/de-agentic-framework/releases)
+The bigger gap was impact reporting. The runbook calculated it automatically.
+Haiku returned state-level estimates in 27 of 72 attempts, all within tolerance.
+We kept the runbook and recommend automating mandatory calculations.
+
+[Experimental report](specs/2026-12-22_v0.3-investigator/results.md) | [Public results](specs/2026-12-22_v0.3-investigator/campaign-results.json) | [Compare releases](VERSIONS.md)
+
+## Incident investigation in v0.3.0
+
+<img src="docs/architecture/investigation-results-v0.3.0.drawio.png" width="540" alt="Diagnosis and impact coverage across 72 answerable attempts per method">
+
+[Edit the results graphic](docs/architecture/investigation-results-v0.3.0.drawio)
+
+The 40 held-out days include 24 answerable incidents, eight clean controls and
+eight ambiguous cases. Both methods investigated identical evidence in isolation.
+Three rounds produced 120 pairs. The evaluator kept the answers private.
+
+![Paired benchmark](docs/architecture/paired-investigation-v0.3.0.drawio.png)
+
+[Edit the benchmark diagram](docs/architecture/paired-investigation-v0.3.0.drawio) | [Protocol](specs/2026-12-22_v0.3-investigator/protocol.md)
+
+The agent can inspect aggregates and ask for calculations. It cannot modify
+the warehouse or publish a batch. The host records usage and validates responses.
+
+![Execution controls](docs/architecture/investigator-runtime-v0.3.0.drawio.png)
+
+[Edit the runtime diagram](docs/architecture/investigator-runtime-v0.3.0.drawio)
+
+After `uv sync --locked`, run `make eval RUNS=3` for an offline rehearsal with
+synthetic cases and scripted responses. It requires no API key and generates
+a separate result. See [release snapshots](VERSIONS.md) for the live campaign revision.
 
 ## Daily recovery in v0.2.0
 
@@ -77,7 +106,7 @@ review scores are grouped separately per order so multiple reviews cannot inflat
 | Foundation | [CI](.github/workflows/ci.yml), [tests](tests/), [architecture decisions](docs/adr/) | Available |
 | v0.1 · Local pipeline | SQL models, independent key performance indicator (KPI) checks and a credential-free demo | Released |
 | [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | [Daily replay](simulator/README.md), [quarantine and recovery](docs/recovery.md) | Verified |
-| v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | Planned |
+| v0.3 · Investigation | Rules vs. one read-only agent on held-out cases | [Released](specs/2026-12-22_v0.3-investigator/results.md) |
 | v0.4 · Portability | DuckDB vs. Databricks results and Spark execution plans | Planned |
 | v0.5 · Business value | Reviewed cost and impact report | Planned |
 | v1.0 · Case study | Reproducible release, video and limitations | Planned |
@@ -176,27 +205,7 @@ and expand the lineage graph. For a different catalog, set `OLIST_DB` to that wo
 absolute database path before running `make catalog`. Close external database clients
 before loading data. See [daily orchestration and backfills](docs/orchestration.md).
 
-## Planned architecture
-
-```mermaid
-flowchart LR
-    F[Invented fixtures or Olist] --> L[Landing batches]
-    L --> I[dlt contracts]
-    I --> B[Bronze] --> S[Silver] --> G[Gold KPIs]
-    D[Dagster or CLI] --> P[Shared pipeline functions]
-    P --> I
-    P --> T[dbt on DuckDB or Databricks]
-    T --> B
-    I --> C[Deterministic checks]
-    G --> C
-    C --> R[Rules and runbook]
-    C --> A[Read-only investigator]
-    R --> E[Independent evaluation]
-    A --> E
-    M[Simulator] --> L
-    M -. hidden labels and clean batches .-> E
-    E --> H[Human-reviewed report]
-```
+## Portability target for v0.4
 
 The first four metrics are GMV, average order value, late-delivery rate and average review
 score by purchase day and customer state. The design keeps additive components in Gold so
@@ -204,7 +213,7 @@ regional totals can be recomputed without averaging averages.
 
 Checks decide whether a batch can advance. Both investigators receive the same sanitized
 evidence. The experiment measures diagnosis, impact estimates, safe recommendations, time
-and cost. A result favoring the runbook is worth publishing.
+and cost.
 
 Portability is a claim to test. Compare CLI and Dagster outputs first, then run the same
 dbt models on two engines and document every adapter-specific exception.

@@ -118,7 +118,8 @@ from every live figure. The frozen evaluator ran after collection. We recomputed
 the gain, interval, stratum counts, costs and timing aggregates independently
 and reconciled each attempt with local traces. The private review view suppresses
 method names, scores and frequencies. Aggregate results were inspected before
-a separate maintainer review. Human sign-off remains pending.
+a separate maintainer review. The maintainer approved this report with the aggregate results already known.
+Use the [campaign revision](https://github.com/jinavarrete/de-agentic-framework/tree/503fba551ba7cac8fe683ddfacb33f3f952f1dcd) for the private checks below.
 
 Run `make eval RUNS=3` for a new offline rehearsal. The operator can verify
 the existing private result without any network dispatch using the commands below.

@@ -2,9 +2,8 @@
 
 [Version guide](VERSIONS.md) | [v0.2.0 recovery results](specs/2026-12-20_v0.2-reliability/acceptance.md)
 
-[v0.2.0](https://github.com/jinavarrete/de-agentic-framework/releases/tag/v0.2.0) is released.
-The [v0.3 specification](specs/2026-12-22_v0.3-investigator/spec.md) is approved.
-The proposed [experiment](specs/2026-12-22_v0.3-investigator/protocol.md) compares rules with a read-only investigator on 40 held-out cases. A valid negative result is publishable.
+[v0.3.0](specs/2026-12-22_v0.3-investigator/results.md) retains the runbook after 120 paired investigations.
+The next milestone tests whether the same business metrics hold on Databricks.
 
 Versions here supersede delivery dates in earlier ADRs and devlogs. Estimates assume focused work and exclude
 waiting for cloud access. Each release can stand alone as a portfolio example.
@@ -13,7 +12,7 @@ waiting for cloud access. Each release can stand alone as a portfolio example.
 |---|---|---|---|
 | [v0.1 · Local pipeline](specs/2026-12-01_v0.1-foundation/plan.md) | 1–2 weeks | Timed offline fixture demo, tested star schema, four reconciled KPIs | How to reproduce a warehouse locally |
 | [v0.2 · Reliability](specs/2026-12-20_v0.2-reliability/spec.md) | Complete | Clean, failed and recovered batches with independent totals | How repeated items can distort GMV |
-| [v0.3 · Investigation](specs/2026-12-22_v0.3-investigator/plan.md) | 1–2 weeks proposed | Paired diagnosis, uncertainty, safety, cost and latency | When does a model improve on a runbook? |
+| [v0.3 · Investigation](specs/2026-12-22_v0.3-investigator/plan.md) | Complete | Paired diagnosis, uncertainty, safety, cost and latency | When does a model improve on a runbook? |
 | v0.4 · Portability | 1–2 weeks | Engine parity report, PySpark plans and measured trade-offs | What changed moving to Databricks? |
 | v0.5 · Governance and value | 1 week | Reviewed one-page report, assumptions and operational limits | Prepare evidence for the final case study |
 | v1.0 · Portfolio release | 1 week | Fresh-clone rehearsal, tagged release and short walkthrough | Results, limitations and architecture decisions |
@@ -26,7 +25,7 @@ waiting for cloud access. Each release can stand alone as a portfolio example.
 | Post | Release | Story |
 |---|---|---|
 | [1 · Published](https://lnkd.in/p/dFnSrH8q) | v0.1 | Why build the platform and what the timezone incident revealed |
-| 2 · Planned | v0.3 | Revisit the timezone finding, then follow a controlled v0.2 incident through detection and recovery. Compare rules and a read-only agent on separate held-out cases, including failures, latency and cost. |
+| 2 · Drafted | v0.3 | Revisit the timezone finding, then follow a controlled v0.2 incident through detection and recovery. Compare rules and a read-only agent on separate held-out cases, including failures, latency and cost. |
 | 3 · Planned | v0.5 | Combine v0.4 portability results with the cost, governance and business decision. Explain what to keep and why. |
 
 Keep v1.0 as the complete repository case study and walkthrough. Keep the first

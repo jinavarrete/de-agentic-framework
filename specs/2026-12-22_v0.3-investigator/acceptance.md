@@ -99,8 +99,8 @@ an authorized budget and a separately frozen campaign manifest.
   missing charges. Provider invoices and host operating costs are excluded.
 - AC-13c. The retained runbook meets the decision rule. The local reviewer
   copy in `data/v03-campaign/live/review.html` hides names, timing and frequency.
-  The aggregate comparison is already known. Independent review and release
-  approval remain open. No public release or post has been made.
+  The aggregate comparison is already known. The maintainer approved the report after seeing the results.
+  This does not establish independent blinded review. Social publication is separate.
 
 Local regression verification after collection passed all 122 tests, Ruff
 and strict mypy. The only warning was a sqlglotrs deprecation. All 28 file

@@ -1,6 +1,6 @@
 ---
 id: 2026-12-22_v0.3-investigator
-status: IN_PROGRESS
+status: VERIFIED
 owner: human
 approved_by: maintainer (explicit approval, 2026-12-22)
 autonomy: human-approval
@@ -49,7 +49,8 @@ Automatic remediation, write access, SQL generation or execution, changes to the
 2. Use structured, independently scored outputs. A model judge could reward eloquence or its own phrasing. Human review resolves the rubric before testing.
 3. Keep investigator access outside the publication path. Replay isolated observations after detection. An inline assistant would add operational risk and change the baseline being measured.
 
-## Open questions
+## Closure
 
-- Resolved 2026-12-22. The maintainer approved the design, metrics and proposed limits. Live spending remains separate.
-- Maintainer, before any live call. Confirm an available immutable model ID, documented rate card, permitted aggregate payload and actual spend authorization. If these remain unresolved, stop at offline verification.
+The maintainer approved the design on 2026-12-22 and the [experimental report](results.md)
+after collection. The [campaign lock](campaign-lock.json) records the selected configuration.
+The USD 2.50 authorization applied only to the completed campaign.
